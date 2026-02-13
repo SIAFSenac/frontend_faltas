@@ -1,31 +1,51 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AbsenceModal from "./AbsenceModal";
 
 export default function StudentList({ students }) {
+
+  const navigate = useNavigate();
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   return (
-    <div className="container">
-      <h3>Alunos</h3>
+    <div>
 
       {students.map((student) => (
-        <div key={student.id} className="student-card">
-          <div>
-            {student.name}
+        <div key={student.id} className="card mb-3 shadow-sm">
 
-            {student.riskFlag && (
-              <span className="risk-badge">
-                ⚠ Em Risco
-              </span>
-            )}
+          <div className="card-body d-flex justify-content-between align-items-center">
+
+            <div>
+              <h6 className="mb-1">{student.name}</h6>
+
+              {student.riskFlag && (
+                <span className="badge bg-danger">
+                  Em Risco
+                </span>
+              )}
+            </div>
+
+            <div className="d-flex gap-2">
+
+              <button
+                className="btn btn-outline-primary btn-sm"
+                onClick={() =>
+                  navigate(`/students/${student.id}/absences`)
+                }
+              >
+                Ver Faltas
+              </button>
+
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => setSelectedStudent(student)}
+              >
+                Lançar Falta
+              </button>
+
+            </div>
+
           </div>
-
-          <button
-            className="primary"
-            onClick={() => setSelectedStudent(student)}
-          >
-            ➕ Lançar Falta
-          </button>
         </div>
       ))}
 
@@ -35,6 +55,7 @@ export default function StudentList({ students }) {
           onClose={() => setSelectedStudent(null)}
         />
       )}
+
     </div>
   );
 }
