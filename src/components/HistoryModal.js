@@ -1,4 +1,18 @@
-export default function HistoryModal({ followUp, onClose }) {
+import { useEffect, useState } from "react";
+import { api } from "../api";
+
+export default function HistoryModal({ followUpId, onClose }) {
+
+  const [history, setHistory] = useState([]);
+
+  useEffect(() => {
+    fetchHistory();
+  }, []);
+
+  async function fetchHistory() {
+    const response = await api.get(`/followups/${followUpId}/history`);
+    setHistory(response.data);
+  }
 
   return (
     <div className="custom-modal-overlay">
@@ -6,16 +20,16 @@ export default function HistoryModal({ followUp, onClose }) {
 
         <h5>Histórico de Tentativas</h5>
 
-        {followUp.history?.length === 0 ? (
+        {history.length === 0 ? (
           <p>Nenhuma tentativa registrada.</p>
         ) : (
-          followUp.history.map((item) => (
+          history.map((item) => (
             <div key={item.id} className="border p-2 mb-2 rounded">
 
               <strong>{item.step.replaceAll("_", " ")}</strong>
 
               <div>
-                {new Date(item.contactedAt).toLocaleDateString()}
+                {new Date(item.createdAt).toLocaleDateString()}
               </div>
 
               <div>

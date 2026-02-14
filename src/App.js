@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import CoordinatorKanban from "./pages/CoordinatorKanban";
+import CoordinatorDashboard from "./pages/CoordinatorDashboard";
+import CoordinatorKanbanStep from "./pages/CoordinatorKanbanStep";
 import StudentAbsencesPage from "./pages/StudentAbsencesPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -12,6 +13,7 @@ function App() {
 
         <Route path="/" element={<Login />} />
 
+        {/* INSTRUTOR */}
         <Route
           path="/dashboard"
           element={
@@ -30,11 +32,21 @@ function App() {
           }
         />
 
+        {/* COORDENADOR */}
         <Route
           path="/coordinator"
           element={
             <ProtectedRoute allowedRole="COORDINATION">
-              <CoordinatorKanban />
+              <CoordinatorDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/coordinator/kanban/:step"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+              <CoordinatorKanbanStep />
             </ProtectedRoute>
           }
         />

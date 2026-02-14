@@ -6,51 +6,65 @@ export default function Layout({ children }) {
   const user = JSON.parse(localStorage.getItem("user"));
 
   function handleLogout() {
-    localStorage.clear();
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     navigate("/");
   }
 
-  function handleHome() {
-    if (user?.role === "INSTRUCTOR") {
+  function goHome() {
+    if (!user) return;
+
+    if (user.role === "INSTRUCTOR") {
       navigate("/dashboard");
-    } else if (user?.role === "COORDINATION") {
+    } else if (user.role === "COORDINATION") {
       navigate("/coordinator");
     }
   }
 
   return (
-    <div className="d-flex">
+    <div className="d-flex" style={{ minHeight: "100vh" }}>
 
       {/* Sidebar */}
       <div
         className="bg-dark text-white p-3"
-        style={{ width: "250px", minHeight: "100vh" }}
+        style={{ width: "250px" }}
       >
-        <h5 className="mb-4">Sistema de Evasão</h5>
 
-        <button
-          className="btn btn-outline-light w-100 mb-2"
-          onClick={handleHome}
+        <h5
+          style={{ cursor: "pointer" }}
+          onClick={goHome}
         >
-          🏠 Início
-        </button>
+          Sistema Evasão
+        </h5>
 
-        {user?.role === "COORDINATION" && (
-          <button
-            className="btn btn-outline-warning w-100 mb-2"
-            onClick={() => navigate("/coordinator")}
-          >
-            📊 Acompanhamento
-          </button>
-        )}
+        <hr />
+
+        <div className="mb-3">
+          <small>Usuário:</small>
+          <div className="fw-bold">{user?.name}</div>
+          <small className="text-muted">{user?.role}</small>
+        </div>
+
+        <hr />
 
         {user?.role === "INSTRUCTOR" && (
           <button
-            className="btn btn-outline-info w-100 mb-2"
+            className="btn btn-outline-light w-100 mb-2"
             onClick={() => navigate("/dashboard")}
           >
-            📚 Minhas Turmas
+            Minhas Turmas
           </button>
+        )}
+
+        {user?.role === "COORDINATION" && (
+          <>
+            <button
+              className="btn btn-outline-light w-100 mb-2"
+              onClick={() => navigate("/coordinator")}
+            >
+              Dashboard
+            </button>
+          </>
         )}
 
         <hr />
@@ -59,12 +73,13 @@ export default function Layout({ children }) {
           className="btn btn-danger w-100"
           onClick={handleLogout}
         >
-          🚪 Sair
+          Sair
         </button>
+
       </div>
 
       {/* Conteúdo */}
-      <div className="flex-fill p-4 bg-light">
+      <div className="flex-grow-1 p-4 bg-light">
         {children}
       </div>
 
