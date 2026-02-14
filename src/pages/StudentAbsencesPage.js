@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
@@ -8,6 +8,9 @@ export default function StudentAbsencesPage() {
 
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const studentName = location.state?.studentName || "Aluno";
 
   const [absences, setAbsences] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -28,193 +31,158 @@ export default function StudentAbsencesPage() {
   }
 
   async function handleDelete(absenceId) {
-
-    const result = await Swal.fire({
-      title: "Tem certeza?",
-      text: "Essa falta será removida.",
+    const confirm = await Swal.fire({
+      title: "Excluir falta?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#dc3545",
-      cancelButtonColor: "#6c757d",
-      confirmButtonText: "Sim, excluir",
+      confirmButtonText: "Sim",
       cancelButtonText: "Cancelar"
     });
 
-    if (!result.isConfirmed) return;
+    if (!confirm.isConfirmed) return;
 
-    try {
-      await api.delete(`/absences/${absenceId}`);
+    await api.delete(`/absences/${absenceId}`);
 
-      Swal.fire({
-        icon: "success",
-        title: "Excluído!",
-        text: "Falta removida com sucesso.",
-        timer: 1500,
-        showConfirmButton: false
-      });
+    Swal.fire("Sucesso", "Falta removida.", "success");
 
-      fetchAbsences();
-
-    } catch {
-      Swal.fire("Erro", "Não foi possível excluir.", "error");
-    }
+    fetchAbsences();
   }
 
   function startEdit(absence) {
     setEditingId(absence.id);
 
-    const date = new Date(absence.date);
+    // Ajuste correto de data
+    const formatted = new Date(absence.date).toISOString().split("T")[0];
 
-    const formattedDate =
-      date.getFullYear() +
-      "-" +
-      String(date.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(date.getDate()).padStart(2, "0");
-
-    setEditDate(formattedDate);
+    setEditDate(formatted);
     setEditReason(absence.reason || "");
   }
 
-  async function handleUpdate(absenceId) {
+  async function saveEdit() {
+
     try {
-      await api.put(`/absences/${absenceId}`, {
+      await api.put(`/absences/${editingId}`, {
         date: editDate,
         reason: editReason
       });
 
-      Swal.fire({
-        icon: "success",
-        title: "Atualizado!",
-        text: "Falta atualizada com sucesso.",
-        timer: 1500,
-        showConfirmButton: false
-      });
+      Swal.fire("Sucesso", "Falta atualizada.", "success");
 
       setEditingId(null);
       fetchAbsences();
 
-    } catch (err) {
-      Swal.fire(
-        "Erro",
-        err.response?.data?.error || "Erro ao atualizar falta.",
-        "error"
-      );
+    } catch (error) {
+      Swal.fire("Erro", error.response?.data?.error || "Erro ao atualizar.", "error");
     }
   }
 
   return (
     <Layout>
 
-      {/* Header da página */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">
-          Histórico de Faltas
-        </h4>
+      <div className="container-fluid">
 
-        <button
-          className="btn btn-outline-secondary"
-          onClick={() => navigate(-1)}
-        >
-          ← Voltar
-        </button>
-      </div>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <h4>Histórico de Faltas - {studentName}</h4>
 
-      <div className="card shadow-sm">
-        <div className="card-body">
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate("/dashboard")}
+          >
+            ← Voltar
+          </button>
+        </div>
 
-          {absences.length === 0 ? (
-            <div className="alert alert-info">
-              Nenhuma falta registrada.
-            </div>
-          ) : (
-            absences.map((absence) => (
-              <div
-                key={absence.id}
-                className="card mb-3 shadow-sm"
-              >
-                <div className="card-body">
+        {absences.length === 0 ? (
+          <div className="alert alert-info">
+            Nenhuma falta registrada.
+          </div>
+        ) : (
+          <div className="row">
+            {absences.map(absence => (
 
-                  {editingId === absence.id ? (
-                    <div className="row align-items-end">
+              <div key={absence.id} className="col-md-6 col-lg-4 mb-3">
 
-                      <div className="col-md-4 mb-3">
-                        <label className="form-label">
-                          Data
-                        </label>
-                        <input
-                          type="date"
-                          className="form-control"
-                          value={editDate}
-                          onChange={(e) => setEditDate(e.target.value)}
-                        />
-                      </div>
+                <div className="card shadow-sm">
 
-                      <div className="col-md-4 mb-3">
-                        <label className="form-label">
-                          Motivo
-                        </label>
-                        <input
-                          className="form-control"
-                          value={editReason}
-                          onChange={(e) => setEditReason(e.target.value)}
-                        />
-                      </div>
+                  <div className="card-body">
 
-                      <div className="col-md-4 mb-3 d-flex gap-2">
-                        <button
-                          className="btn btn-success"
-                          onClick={() => handleUpdate(absence.id)}
-                        >
-                          Salvar
-                        </button>
-
-                        <button
-                          className="btn btn-secondary"
-                          onClick={() => setEditingId(null)}
-                        >
-                          Cancelar
-                        </button>
-                      </div>
-
-                    </div>
-                  ) : (
-                    <div className="d-flex justify-content-between align-items-center">
-
-                      <div>
-                        <h6 className="mb-1">
-                          {new Date(absence.date).toLocaleDateString()}
-                        </h6>
-                        <div className="text-muted">
-                          {absence.reason || "Sem motivo informado"}
+                    {editingId === absence.id ? (
+                      <>
+                        <div className="mb-2">
+                          <input
+                            type="date"
+                            className="form-control"
+                            value={editDate}
+                            onChange={(e) => setEditDate(e.target.value)}
+                          />
                         </div>
-                      </div>
 
-                      <div className="d-flex gap-2">
-                        <button
-                          className="btn btn-outline-primary btn-sm"
-                          onClick={() => startEdit(absence)}
-                        >
-                          Editar
-                        </button>
+                        <div className="mb-2">
+                          <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Motivo"
+                            value={editReason}
+                            onChange={(e) => setEditReason(e.target.value)}
+                          />
+                        </div>
 
-                        <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDelete(absence.id)}
-                        >
-                          Excluir
-                        </button>
-                      </div>
+                        <div className="d-flex gap-2">
+                          <button
+                            className="btn btn-success btn-sm"
+                            onClick={saveEdit}
+                          >
+                            Salvar
+                          </button>
 
-                    </div>
-                  )}
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setEditingId(null)}
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <h6 className="fw-bold">
+                          {absence.date.split("-").reverse().join("/")}
+                        </h6>
+
+                        <p className="text-muted">
+                          {absence.reason || "Sem motivo informado"}
+                        </p>
+
+                        <div className="d-flex gap-2">
+
+                          <button
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={() => startEdit(absence)}
+                          >
+                            Editar
+                          </button>
+
+                          <button
+                            className="btn btn-outline-danger btn-sm"
+                            onClick={() => handleDelete(absence.id)}
+                          >
+                            Excluir
+                          </button>
+
+                        </div>
+                      </>
+                    )}
+
+                  </div>
 
                 </div>
-              </div>
-            ))
-          )}
 
-        </div>
+              </div>
+
+            ))}
+          </div>
+        )}
+
       </div>
 
     </Layout>

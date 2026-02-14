@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 export default function Login() {
 
@@ -8,67 +9,53 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  async function handleLogin(e) {
-    e.preventDefault();
-
+  async function handleLogin() {
     try {
+
       const response = await api.post("/auth/login", {
         email,
         password,
       });
 
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+      const { token, user } = response.data;
 
-      navigate("/dashboard");
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+    
+      if (user.role === "COORDINATION") {
+        navigate("/coordinator");
+      } else {
+        navigate("/dashboard");
+      }
 
     } catch {
-      alert("Email ou senha inválidos.");
+      Swal.fire("Erro", "Login inválido", "error");
     }
   }
 
   return (
     <div className="login-page">
-
       <div className="login-container">
 
-        <h2 className="mb-4">Sistema de Monitoramento de Evasão</h2>
+        <h2>Sistema de Evasão</h2>
 
-        <form onSubmit={handleLogin}>
+        <input
+          placeholder="Email"
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-          <div className="mb-3">
-            <input
-              className="form-control"
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+        <input
+          type="password"
+          placeholder="Senha"
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-          <div className="mb-3">
-            <input
-              className="form-control"
-              type="password"
-              placeholder="Senha"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary w-100"
-          >
-            Entrar
-          </button>
-
-        </form>
+        <button onClick={handleLogin}>
+          Entrar
+        </button>
 
       </div>
-
     </div>
   );
 }

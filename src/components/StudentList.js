@@ -27,14 +27,17 @@ export default function StudentList({ students }) {
 
             <div className="d-flex gap-2">
 
-              <button
-                className="btn btn-outline-primary btn-sm"
-                onClick={() =>
-                  navigate(`/students/${student.id}/absences`)
+            <button
+                  className="btn btn-outline-primary btn-sm"
+                  onClick={() =>
+                  navigate(`/students/${student.id}/absences`, {
+                  state: { studentName: student.name }
+                })
                 }
-              >
-                Ver Faltas
-              </button>
+>
+  Ver Faltas
+</button>
+
 
               <button
                 className="btn btn-primary btn-sm"

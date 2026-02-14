@@ -3,49 +3,68 @@ import { useNavigate } from "react-router-dom";
 export default function Layout({ children }) {
 
   const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user"));
 
   function handleLogout() {
     localStorage.clear();
     navigate("/");
   }
 
+  function handleHome() {
+    if (user?.role === "INSTRUCTOR") {
+      navigate("/dashboard");
+    } else if (user?.role === "COORDINATION") {
+      navigate("/coordinator");
+    }
+  }
+
   return (
-    <div className="d-flex" style={{ minHeight: "100vh" }}>
+    <div className="d-flex">
 
       {/* Sidebar */}
       <div
-        className="bg-primary text-white p-4"
-        style={{ width: "250px" }}
+        className="bg-dark text-white p-3"
+        style={{ width: "250px", minHeight: "100vh" }}
       >
-        <h5 className="mb-4">
-          Sistema de Evasão
-        </h5>
+        <h5 className="mb-4">Sistema de Evasão</h5>
 
-        <ul className="nav flex-column">
+        <button
+          className="btn btn-outline-light w-100 mb-2"
+          onClick={handleHome}
+        >
+          🏠 Início
+        </button>
 
-          <li className="nav-item mb-2">
-            <button
-              className="btn btn-link text-white text-start w-100"
-              onClick={() => navigate("/dashboard")}
-            >
-              Dashboard
-            </button>
-          </li>
+        {user?.role === "COORDINATION" && (
+          <button
+            className="btn btn-outline-warning w-100 mb-2"
+            onClick={() => navigate("/coordinator")}
+          >
+            📊 Acompanhamento
+          </button>
+        )}
 
-          <li className="nav-item mt-4">
-            <button
-              className="btn btn-outline-light w-100"
-              onClick={handleLogout}
-            >
-              Sair
-            </button>
-          </li>
+        {user?.role === "INSTRUCTOR" && (
+          <button
+            className="btn btn-outline-info w-100 mb-2"
+            onClick={() => navigate("/dashboard")}
+          >
+            📚 Minhas Turmas
+          </button>
+        )}
 
-        </ul>
+        <hr />
+
+        <button
+          className="btn btn-danger w-100"
+          onClick={handleLogout}
+        >
+          🚪 Sair
+        </button>
       </div>
 
       {/* Conteúdo */}
-      <div className="flex-grow-1 bg-light p-4">
+      <div className="flex-fill p-4 bg-light">
         {children}
       </div>
 
