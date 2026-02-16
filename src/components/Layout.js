@@ -55,6 +55,14 @@ export default function Layout({ children }) {
               </button>
 
               <button
+              className={`menu-item ${isActive("/instructors") ? "active" : ""}`}
+              onClick={() => navigate("/instructors")}
+              >
+                👨‍🏫 Instrutores
+              </button>      
+
+
+              <button
                 className={`menu-item ${isActive("/analytics") ? "active" : ""}`}
                 onClick={() => navigate("/analytics")}
               >
