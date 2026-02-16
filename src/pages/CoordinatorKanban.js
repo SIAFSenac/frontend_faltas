@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import RegisterAttemptModal from "../components/RegisterAttemptModal";
 import HistoryModal from "../components/HistoryModal";
 
+
 export default function CoordinatorKanban() {
 
   const [followUps, setFollowUps] = useState([]);
@@ -25,13 +26,10 @@ export default function CoordinatorKanban() {
   }
 
   async function advance(id) {
-
     const confirmAction = await Swal.fire({
       title: "Avançar etapa?",
       icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Sim",
-      cancelButtonText: "Cancelar"
+      showCancelButton: true
     });
 
     if (!confirmAction.isConfirmed) return;
@@ -41,14 +39,11 @@ export default function CoordinatorKanban() {
   }
 
   async function resolve(id) {
-
     const confirmAction = await Swal.fire({
       title: "Resolver caso?",
       text: "O aluno voltará para status ativo.",
       icon: "success",
-      showCancelButton: true,
-      confirmButtonText: "Sim",
-      cancelButtonText: "Cancelar"
+      showCancelButton: true
     });
 
     if (!confirmAction.isConfirmed) return;
@@ -58,15 +53,12 @@ export default function CoordinatorKanban() {
   }
 
   async function confirmEvasion(id) {
-
     const confirmAction = await Swal.fire({
       title: "Confirmar evasão?",
       text: "O aluno será marcado como evadido.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#d33",
-      confirmButtonText: "Confirmar",
-      cancelButtonText: "Cancelar"
+      confirmButtonColor: "#d33"
     });
 
     if (!confirmAction.isConfirmed) return;
@@ -76,26 +68,10 @@ export default function CoordinatorKanban() {
   }
 
   const steps = [
-    {
-      key: "STEP_1_STUDENT_WPP",
-      label: "WhatsApp Aluno",
-      color: "primary"
-    },
-    {
-      key: "STEP_2_RESPONSIBLE_WPP",
-      label: "WhatsApp Responsável",
-      color: "warning"
-    },
-    {
-      key: "STEP_3_SCHOOL_CONTACT",
-      label: "Contato Escola",
-      color: "info"
-    },
-    {
-      key: "STEP_4_HOME_VISIT",
-      label: "Visita Domiciliar",
-      color: "danger"
-    }
+    { key: "STEP_1_STUDENT_WPP", label: "WhatsApp Aluno", color: "primary" },
+    { key: "STEP_2_RESPONSIBLE_WPP", label: "WhatsApp Responsável", color: "warning" },
+    { key: "STEP_3_SCHOOL_CONTACT", label: "Contato Escola", color: "info" },
+    { key: "STEP_4_HOME_VISIT", label: "Visita Domiciliar", color: "danger" }
   ];
 
   return (
@@ -124,10 +100,14 @@ export default function CoordinatorKanban() {
                     const student = followUp.student;
                     if (!student) return null;
 
-                    const totalAbsences = student.absences?.length || 0;
+                    // 🔥 Ordena faltas por data (mais recente primeiro)
+                    const absences = (student.absences || [])
+                      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                    const historyCount = followUp.history?.length || 0;
 
                     return (
-                      <div key={followUp.id} className="card mb-3 shadow-sm">
+                      <div key={followUp.id} className="card mb-3 border shadow-sm">
 
                         <div className="card-body">
 
@@ -139,9 +119,52 @@ export default function CoordinatorKanban() {
                             Turma: {student.class?.name || "N/A"}
                           </small>
 
-                          <small className="text-muted d-block">
-                            Faltas: {totalAbsences}
-                          </small>
+                          <div className="mt-2">
+                            <span className="badge bg-danger">
+                              {absences.length} faltas recentes
+                            </span>
+
+                            <span className="badge bg-secondary ms-2">
+                              {historyCount} tentativas
+                            </span>
+                          </div>
+
+                          {/* 🔎 Lista de faltas */}
+                          <div className="mt-2 small">
+
+                            {absences.length === 0 && (
+                              <div className="text-muted">
+                                Nenhuma falta registrada
+                              </div>
+                            )}
+
+                            {absences.slice(0, 5).map(abs => (
+                              <div key={abs.id} className="d-flex justify-content-between">
+
+                                <span>
+                                  📅 {new Date(abs.date).toLocaleDateString()}
+                                </span>
+
+                                {abs.reason ? (
+                                  <span className="text-muted">
+                                    {abs.reason}
+                                  </span>
+                                ) : (
+                                  <span className="text-muted fst-italic">
+                                    Sem justificativa
+                                  </span>
+                                )}
+
+                              </div>
+                            ))}
+
+                            {absences.length > 5 && (
+                              <div className="text-muted fst-italic mt-1">
+                                + {absences.length - 5} faltas anteriores
+                              </div>
+                            )}
+
+                          </div>
 
                           <div className="mt-3 d-grid gap-2">
 
@@ -208,7 +231,7 @@ export default function CoordinatorKanban() {
 
       {viewHistory && (
         <HistoryModal
-          followUp={viewHistory}
+          followUpId={viewHistory.id}
           onClose={() => setViewHistory(null)}
         />
       )}

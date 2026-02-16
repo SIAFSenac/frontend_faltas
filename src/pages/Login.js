@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import logo from "../assets/logo.png";
 
 export default function Login() {
 
@@ -11,34 +11,39 @@ export default function Login() {
 
   async function handleLogin() {
     try {
-
       const response = await api.post("/auth/login", {
         email,
         password,
       });
 
-      const { token, user } = response.data;
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-
-    
-      if (user.role === "COORDINATION") {
+      if (response.data.user.role === "COORDINATION") {
         navigate("/coordinator");
       } else {
         navigate("/dashboard");
       }
 
     } catch {
-      Swal.fire("Erro", "Login inválido", "error");
+      alert("Login inválido");
     }
   }
 
   return (
     <div className="login-page">
+
       <div className="login-container">
 
-        <h2>Sistema de Evasão</h2>
+        <img
+          src={logo}
+          alt="SIMF"
+          style={{ width: "180px", marginBottom: "20px" }}
+        />
+
+        <h4 className="mb-4">
+          Sistema Inteligente de Monitoramento de Frequência
+        </h4>
 
         <input
           placeholder="Email"
@@ -56,6 +61,7 @@ export default function Login() {
         </button>
 
       </div>
+
     </div>
   );
 }

@@ -5,6 +5,7 @@ import CoordinatorDashboard from "./pages/CoordinatorDashboard";
 import CoordinatorKanbanStep from "./pages/CoordinatorKanbanStep";
 import StudentAbsencesPage from "./pages/StudentAbsencesPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import DashboardAnalytics from "./pages/DashboardAnalytics"
 
 function App() {
   return (
@@ -50,6 +51,16 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/analytics"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+                <DashboardAnalytics />
+            </ProtectedRoute>
+          }
+        />
+
 
       </Routes>
     </BrowserRouter>

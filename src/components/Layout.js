@@ -1,87 +1,88 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import logo from "../assets/logo.png";
 
 export default function Layout({ children }) {
 
   const navigate = useNavigate();
+  const location = useLocation();
   const user = JSON.parse(localStorage.getItem("user"));
 
-  function handleLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+  function logout() {
+    localStorage.clear();
     navigate("/");
   }
 
-  function goHome() {
-    if (!user) return;
-
-    if (user.role === "INSTRUCTOR") {
-      navigate("/dashboard");
-    } else if (user.role === "COORDINATION") {
-      navigate("/coordinator");
-    }
+  function isActive(path) {
+    return location.pathname.startsWith(path);
   }
 
   return (
-    <div className="d-flex" style={{ minHeight: "100vh" }}>
+    <div className="app-layout">
 
-      {/* Sidebar */}
-      <div
-        className="bg-dark text-white p-3"
-        style={{ width: "250px" }}
-      >
+      {/* SIDEBAR */}
+      <aside className="sidebar">
 
-        <h5
-          style={{ cursor: "pointer" }}
-          onClick={goHome}
-        >
-          Sistema Evasão
-        </h5>
+        <div className="sidebar-header">
 
-        <hr />
+          <img src={logo} alt="SIMF" className="sidebar-logo" />
 
-        <div className="mb-3">
-          <small>Usuário:</small>
-          <div className="fw-bold">{user?.name}</div>
-          <small className="text-muted">{user?.role}</small>
+          <div className="sidebar-title">
+            Sistema Inteligente
+            <br />
+            Monitoramento Frequência
+          </div>
+
         </div>
 
-        <hr />
+        <nav className="sidebar-menu">
 
-        {user?.role === "INSTRUCTOR" && (
-          <button
-            className="btn btn-outline-light w-100 mb-2"
-            onClick={() => navigate("/dashboard")}
-          >
-            Minhas Turmas
-          </button>
-        )}
-
-        {user?.role === "COORDINATION" && (
-          <>
+          {user?.role === "INSTRUCTOR" && (
             <button
-              className="btn btn-outline-light w-100 mb-2"
-              onClick={() => navigate("/coordinator")}
+              className={`menu-item ${isActive("/dashboard") ? "active" : ""}`}
+              onClick={() => navigate("/dashboard")}
             >
-              Dashboard
+              📚 Minhas Turmas
             </button>
-          </>
-        )}
+          )}
 
-        <hr />
+          {user?.role === "COORDINATION" && (
+            <>
+              <button
+                className={`menu-item ${isActive("/coordinator") ? "active" : ""}`}
+                onClick={() => navigate("/coordinator")}
+              >
+                📋 Acompanhamento
+              </button>
 
-        <button
-          className="btn btn-danger w-100"
-          onClick={handleLogout}
-        >
-          Sair
-        </button>
+              <button
+                className={`menu-item ${isActive("/analytics") ? "active" : ""}`}
+                onClick={() => navigate("/analytics")}
+              >
+                📊 Dashboard Analítico
+              </button>
+            </>
+          )}
 
-      </div>
+        </nav>
 
-      {/* Conteúdo */}
-      <div className="flex-grow-1 p-4 bg-light">
+        <div className="sidebar-footer">
+
+          <div className="user-info">
+            👤 {user?.name}
+          </div>
+
+          <button className="logout-btn" onClick={logout}>
+            Sair
+          </button>
+
+        </div>
+
+      </aside>
+
+      {/* CONTEÚDO */}
+      <main className="main-content">
         {children}
-      </div>
+      </main>
 
     </div>
   );

@@ -5,6 +5,7 @@ import Layout from "../components/Layout";
 import Swal from "sweetalert2";
 import RegisterAttemptModal from "../components/RegisterAttemptModal";
 import HistoryModal from "../components/HistoryModal";
+import { getStepLabel } from "../utils/follow-up-steps";
 
 export default function CoordinatorKanbanStep() {
 
@@ -16,18 +17,18 @@ export default function CoordinatorKanbanStep() {
   const [totalPages, setTotalPages] = useState(1);
   const [selectedFollowUp, setSelectedFollowUp] = useState(null);
   const [viewHistory, setViewHistory] = useState(null);
+  const [viewAbsences, setViewAbsences] = useState(null);
 
   useEffect(() => {
     fetchData(1);
   }, [step]);
 
   async function fetchData(pageNumber) {
-
     const response = await api.get(
       `/followups?step=${step}&page=${pageNumber}&limit=20`
     );
 
-    setFollowUps(response.data.data);
+    setFollowUps(response.data.data || []);
     setPage(response.data.page);
     setTotalPages(response.data.totalPages);
   }
@@ -47,6 +48,47 @@ export default function CoordinatorKanbanStep() {
     fetchData(page);
   }
 
+  async function regress(id) {
+
+  const confirmAction = await Swal.fire({
+    title: "Retornar etapa?",
+    icon: "question",
+    showCancelButton: true
+  });
+
+  if (!confirmAction.isConfirmed) return;
+
+  await api.put(`/followups/regress/${id}`);
+  fetchData(page);
+}
+
+
+  // 🔥 WHATSAPP DINÂMICO
+  function openWhatsApp(student) {
+
+    let phone = null;
+
+    if (step === "STEP_1_STUDENT_WPP") {
+      phone = student?.phone;
+    }
+
+    if (step === "STEP_2_RESPONSIBLE_WPP") {
+      phone = student?.responsibles?.[0]?.phone;
+    }
+
+    if (!phone) {
+      Swal.fire("Telefone não encontrado");
+      return;
+    }
+
+    const cleanPhone = phone.replace(/\D/g, "");
+
+    window.open(
+      `https://wa.me/55${cleanPhone}`,
+      "_blank"
+    );
+  }
+
   return (
     <Layout>
 
@@ -54,7 +96,7 @@ export default function CoordinatorKanbanStep() {
       <div className="d-flex justify-content-between align-items-center mb-4">
 
         <h4>
-          Etapa: {step.replaceAll("_", " ")}
+          Etapa: {getStepLabel(step)}
         </h4>
 
         <button
@@ -71,8 +113,20 @@ export default function CoordinatorKanbanStep() {
 
         {followUps.map(followUp => {
 
-          const student = followUp.student;
+          const student = followUp?.student;
           if (!student) return null;
+
+          const absences = student.absences ?? [];
+
+          const stepsOrder = [
+          "STEP_1_STUDENT_WPP",
+          "STEP_2_RESPONSIBLE_WPP",
+          "STEP_3_SCHOOL_CONTACT",
+          "STEP_4_HOME_VISIT"
+          ];
+
+          const currentIndex = stepsOrder.indexOf(followUp.currentStep);
+          const canGoBack = currentIndex > 0;
 
           return (
             <div key={followUp.id} className="col-md-4 mb-3">
@@ -86,10 +140,30 @@ export default function CoordinatorKanbanStep() {
                   </h6>
 
                   <small className="text-muted d-block">
-                    Turma: {student.class?.name}
+                    Turma: {student.class?.name || "N/A"}
                   </small>
 
                   <div className="mt-3 d-grid gap-2">
+
+                    {/* 🔥 WHATSAPP */}
+                    {(step === "STEP_1_STUDENT_WPP" ||
+                      step === "STEP_2_RESPONSIBLE_WPP") && (
+
+                      <button
+                        className="btn btn-sm btn-success"
+                        onClick={() => openWhatsApp(student)}
+                      >
+                        💬 Abrir WhatsApp
+                      </button>
+                    )}
+
+                    {/* 👁 VER FALTAS */}
+                    <button
+                      className="btn btn-sm btn-outline-warning"
+                      onClick={() => setViewAbsences(student)}
+                    >
+                      📅 Ver Faltas
+                    </button>
 
                     <button
                       className="btn btn-sm btn-outline-secondary"
@@ -104,6 +178,15 @@ export default function CoordinatorKanbanStep() {
                     >
                       Ver Histórico
                     </button>
+
+                    <button
+                      className="btn btn-sm btn-outline-warning"
+                      disabled={!canGoBack}
+                      onClick={() => regress(followUp.id)}
+                      >
+                      ⬅ Retornar Etapa
+                    </button>
+
 
                     <button
                       className="btn btn-sm btn-outline-primary"
@@ -138,7 +221,7 @@ export default function CoordinatorKanbanStep() {
 
       </div>
 
-      {/* Paginação fixa no rodapé da página */}
+      {/* Paginação */}
       <div className="d-flex justify-content-center align-items-center mt-4">
 
         <button
@@ -163,7 +246,7 @@ export default function CoordinatorKanbanStep() {
 
       </div>
 
-      {/* Modais */}
+      {/* MODAIS */}
       {selectedFollowUp && (
         <RegisterAttemptModal
           followUpId={selectedFollowUp.id}
@@ -177,6 +260,44 @@ export default function CoordinatorKanbanStep() {
           followUpId={viewHistory.id}
           onClose={() => setViewHistory(null)}
         />
+      )}
+
+      {/* 🔥 MODAL FALTAS */}
+      {viewAbsences && (
+        <div className="custom-modal-overlay">
+          <div className="custom-modal">
+
+            <h5>Faltas - {viewAbsences.name}</h5>
+
+            {(viewAbsences.absences ?? []).length === 0 ? (
+              <p>Nenhuma falta registrada.</p>
+            ) : (
+              (viewAbsences.absences ?? []).map(abs => (
+                <div key={abs.id} className="border p-2 mb-2 rounded">
+
+                  <strong>
+                    {new Date(abs.date).toLocaleDateString()}
+                  </strong>
+
+                  <div>
+                    {abs.reason || "Sem motivo informado"}
+                  </div>
+
+                </div>
+              ))
+            )}
+
+            <div className="text-end mt-3">
+              <button
+                className="btn btn-secondary"
+                onClick={() => setViewAbsences(null)}
+              >
+                Fechar
+              </button>
+            </div>
+
+          </div>
+        </div>
       )}
 
     </Layout>

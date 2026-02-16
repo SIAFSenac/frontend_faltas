@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { getStepLabel } from "../utils/follow-up-steps";
 
 export default function HistoryModal({ followUpId, onClose }) {
 
@@ -26,7 +27,7 @@ export default function HistoryModal({ followUpId, onClose }) {
           history.map((item) => (
             <div key={item.id} className="border p-2 mb-2 rounded">
 
-              <strong>{item.step.replaceAll("_", " ")}</strong>
+              <strong>{getStepLabel(item.step)}</strong>
 
               <div>
                 {new Date(item.createdAt).toLocaleDateString()}
