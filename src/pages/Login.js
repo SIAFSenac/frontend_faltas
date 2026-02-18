@@ -42,7 +42,7 @@ export default function Login() {
         />
 
         <h4 className="mb-4">
-          Sistema Inteligente de Monitoramento de Frequência
+          Sistema Inteligente para Monitoramento de Frequência
         </h4>
 
         <input
