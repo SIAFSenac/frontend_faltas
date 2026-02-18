@@ -30,13 +30,11 @@ export default function Dashboard() {
     setClasses(filtered);
   }
 
-  async function fetchStudents(classId) {
-    const response = await api.get("/students");
-    const filtered = response.data.filter(
-      (s) => s.classId === classId
-    );
-    setStudents(filtered);
-  }
+async function fetchStudents(classId) {
+  const response = await api.get(`/students/class/${classId}`);
+  setStudents(response.data);
+}
+
 
   function handleLogout() {
     localStorage.clear();

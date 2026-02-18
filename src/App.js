@@ -5,12 +5,23 @@ import CoordinatorDashboard from "./pages/CoordinatorDashboard";
 import CoordinatorKanbanStep from "./pages/CoordinatorKanbanStep";
 import StudentAbsencesPage from "./pages/StudentAbsencesPage";
 import ProtectedRoute from "./components/ProtectedRoute";
-import DashboardAnalytics from "./pages/DashboardAnalytics"
+import DashboardAnalytics from "./pages/DashboardAnalytics";
 import InstructorManagement from "./pages/InstructorManagement";
+import GlobalLoader from "./components/GlobalLoader";
+import ClassManagement from "./pages/ClassManagement";
+import StudentManagement from "./pages/StudentManagement";
+import StudentDetails from "./pages/StudentDatails";
+
+
+
 
 function App() {
   return (
     <BrowserRouter>
+
+      {/* 🔥 LOADING GLOBAL */}
+      <GlobalLoader />
+
       <Routes>
 
         <Route path="/" element={<Login />} />
@@ -57,24 +68,49 @@ function App() {
           path="/analytics"
           element={
             <ProtectedRoute allowedRole="COORDINATION">
-                <DashboardAnalytics />
+              <DashboardAnalytics />
             </ProtectedRoute>
           }
         />
 
+        <Route
+          path="/instructors"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+              <InstructorManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/classes"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+              <ClassManagement />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-  path="/instructors"
-  element={
-    <ProtectedRoute allowedRole="COORDINATION">
-      <InstructorManagement />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/students"
+          element={
+          <ProtectedRoute allowedRole="COORDINATION">
+            <StudentManagement />
+          </ProtectedRoute>
+          }
+        />
 
+        <Route
+         path="/students/:id/details"
+         element={
+          <ProtectedRoute allowedRole="COORDINATION">
+            <StudentDetails />
+          </ProtectedRoute>
+          }
+        />
 
 
       </Routes>
+
     </BrowserRouter>
   );
 }
