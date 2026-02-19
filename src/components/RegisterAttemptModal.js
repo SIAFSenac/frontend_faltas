@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import Swal from "sweetalert2";
+import { buildErrorHtml, isPositiveInt } from "../utils/validation";
 
 export default function RegisterAttemptModal({ followUpId, onClose, onSuccess }) {
 
@@ -9,6 +10,21 @@ export default function RegisterAttemptModal({ followUpId, onClose, onSuccess })
 
   async function handleSubmit() {
     try {
+      const errors = [];
+
+      if (!isPositiveInt(followUpId)) {
+        errors.push("Acompanhamento inválido.");
+      }
+
+      if (errors.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Campos inválidos",
+          html: buildErrorHtml(errors),
+        });
+        return;
+      }
+
       await api.post("/followups/attempt", {
         followUpId,
         notes,

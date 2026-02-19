@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
+import { buildErrorHtml, isBlank, isPositiveInt } from "../utils/validation";
 
 export default function ClassManagement() {
 
@@ -52,6 +53,29 @@ export default function ClassManagement() {
 
   async function save() {
     try {
+      const errors = [];
+
+      if (isBlank(form.name)) {
+        errors.push("Nome é obrigatório.");
+      }
+
+      if (isBlank(form.course)) {
+        errors.push("Curso é obrigatório.");
+      }
+
+      if (!isPositiveInt(form.instructorId)) {
+        errors.push("Selecione um instrutor válido.");
+      }
+
+      if (errors.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Campos inválidos",
+          html: buildErrorHtml(errors),
+        });
+        return;
+      }
+
       if (editing) {
         await api.put(`/classes/${editing.id}`, form);
         Swal.fire("Atualizado!", "Turma atualizada com sucesso.", "success");

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import Swal from "sweetalert2";
+import { buildErrorHtml, isValidDate } from "../utils/validation";
 
 
 export default function AbsenceModal({ student, onClose }) {
@@ -12,6 +13,21 @@ export default function AbsenceModal({ student, onClose }) {
 
 async function handleSubmit() {
   try {
+    const errors = [];
+
+    if (!isValidDate(date)) {
+      errors.push("Informe uma data válida.");
+    }
+
+    if (errors.length > 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Campos inválidos",
+        html: buildErrorHtml(errors),
+      });
+      return;
+    }
+
     await api.post("/absences", {
       studentId: student.id,
       instructorId: user.id,

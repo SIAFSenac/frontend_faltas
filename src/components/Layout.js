@@ -2,7 +2,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 
 export default function Layout({ children }) {
-
   const navigate = useNavigate();
   const location = useLocation();
   const user = JSON.parse(localStorage.getItem("user"));
@@ -16,32 +15,65 @@ export default function Layout({ children }) {
     return location.pathname.startsWith(path);
   }
 
+  function getBreadcrumbs() {
+    const path = location.pathname;
+    const map = {
+      "/dashboard": "Minhas Turmas",
+      "/coordinator": "Acompanhamento",
+      "/coordinator/kanban": "Kanban",
+      "/analytics": "Dashboard Analítico",
+      "/instructors": "Instrutores",
+      "/classes": "Turmas",
+      "/students": "Alunos",
+    };
+
+    if (path === "/") return [];
+
+    const parts = path.split("/").filter(Boolean);
+    const crumbs = [{ label: "Início", href: user?.role === "COORDINATION" ? "/coordinator" : "/dashboard" }];
+
+    const fullPath = parts.reduce((acc, part) => {
+      const next = `${acc}/${part}`;
+      const label = map[next] || map[acc] || part;
+      crumbs.push({ label, href: next });
+      return next;
+    }, "");
+
+    if (fullPath.startsWith("/students/") && fullPath.endsWith("/details")) {
+      crumbs.pop();
+      crumbs.push({ label: "Detalhes do Aluno", href: fullPath });
+    }
+
+    if (fullPath.startsWith("/students/") && fullPath.endsWith("/absences")) {
+      crumbs.pop();
+      crumbs.push({ label: "Histórico de Faltas", href: fullPath });
+    }
+
+    return crumbs;
+  }
+
+  const breadcrumbs = getBreadcrumbs();
+
   return (
     <div className="app-layout">
-
-      {/* SIDEBAR */}
       <aside className="sidebar">
-
         <div className="sidebar-header">
-
           <img src={logo} alt="SIMF" className="sidebar-logo" />
 
           <div className="sidebar-title">
-            Sistema Inteligente
+            Sistema de Monitoramento
             <br />
-            Monitoramento Frequência
+            de Frequência
           </div>
-
         </div>
 
         <nav className="sidebar-menu">
-
           {user?.role === "INSTRUCTOR" && (
             <button
               className={`menu-item ${isActive("/dashboard") ? "active" : ""}`}
               onClick={() => navigate("/dashboard")}
             >
-              📚 Minhas Turmas
+              Minhas Turmas
             </button>
           )}
 
@@ -51,60 +83,68 @@ export default function Layout({ children }) {
                 className={`menu-item ${isActive("/coordinator") ? "active" : ""}`}
                 onClick={() => navigate("/coordinator")}
               >
-                📋 Acompanhamento
+                Acompanhamento
               </button>
 
               <button
-              className={`menu-item ${isActive("/instructors") ? "active" : ""}`}
-              onClick={() => navigate("/instructors")}
+                className={`menu-item ${isActive("/instructors") ? "active" : ""}`}
+                onClick={() => navigate("/instructors")}
               >
-                👨‍🏫 Instrutores
+                Instrutores
               </button>
 
               <button
-              className={`menu-item ${isActive("/classes") ? "active" : ""}`}
-              onClick={() => navigate("/classes")}
+                className={`menu-item ${isActive("/classes") ? "active" : ""}`}
+                onClick={() => navigate("/classes")}
               >
-                🏫 Turmas
+                Turmas
               </button>
 
               <button
-              className={`menu-item ${isActive("/students") ? "active" : ""}`}
-              onClick={() => navigate("/students")}
+                className={`menu-item ${isActive("/students") ? "active" : ""}`}
+                onClick={() => navigate("/students")}
               >
-                👨‍🎓 Alunos
+                Alunos
               </button>
-              
+
               <button
                 className={`menu-item ${isActive("/analytics") ? "active" : ""}`}
                 onClick={() => navigate("/analytics")}
               >
-                📊 Dashboard Analítico
+                Dashboard Analítico
               </button>
             </>
           )}
-
         </nav>
 
         <div className="sidebar-footer">
-
-          <div className="user-info">
-            👤 {user?.name}
-          </div>
+          <div className="user-info">{user?.name}</div>
 
           <button className="logout-btn" onClick={logout}>
             Sair
           </button>
-
         </div>
-
       </aside>
 
-      {/* CONTEÚDO */}
       <main className="main-content">
+        {breadcrumbs.length > 0 && (
+          <div className="breadcrumb-bar">
+            {breadcrumbs.map((crumb, index) => (
+              <span key={crumb.href || index} className="breadcrumb-item">
+                {index > 0 && <span className="breadcrumb-sep">/</span>}
+                <button
+                  type="button"
+                  className="breadcrumb-link"
+                  onClick={() => navigate(crumb.href)}
+                >
+                  {crumb.label}
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
         {children}
       </main>
-
     </div>
   );
 }

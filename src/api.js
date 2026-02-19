@@ -2,7 +2,7 @@ import axios from "axios";
 import { setLoading } from "./services/loadingService";
 
 export const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL_PRD,
+  baseURL: process.env.REACT_APP_API_URL_DSV,
 });
 
 

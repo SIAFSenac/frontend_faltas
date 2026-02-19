@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
+import { buildErrorHtml, isValidDate } from "../utils/validation";
 
 export default function StudentAbsencesPage() {
 
@@ -61,6 +62,21 @@ export default function StudentAbsencesPage() {
   async function saveEdit() {
 
     try {
+      const errors = [];
+
+      if (!isValidDate(editDate)) {
+        errors.push("Informe uma data válida.");
+      }
+
+      if (errors.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Campos inválidos",
+          html: buildErrorHtml(errors),
+        });
+        return;
+      }
+
       await api.put(`/absences/${editingId}`, {
         date: editDate,
         reason: editReason

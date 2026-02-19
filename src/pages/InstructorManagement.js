@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
+import { buildErrorHtml, isBlank, isEmail } from "../utils/validation";
 
 export default function InstructorManagement() {
 
@@ -27,6 +28,36 @@ export default function InstructorManagement() {
   async function handleSubmit() {
 
     try {
+      const errors = [];
+
+      if (isBlank(form.name)) {
+        errors.push("Nome é obrigatório.");
+      }
+
+      if (!editingId && !isEmail(form.email)) {
+        errors.push("Informe um email válido.");
+      }
+
+      if (!editingId && isBlank(form.password)) {
+        errors.push("Senha é obrigatória.");
+      }
+
+      if (!editingId && String(form.password || "").trim().length < 6) {
+        errors.push("Senha deve ter ao menos 6 caracteres.");
+      }
+
+      if (isBlank(form.role)) {
+        errors.push("Selecione uma função.");
+      }
+
+      if (errors.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Campos inválidos",
+          html: buildErrorHtml(errors),
+        });
+        return;
+      }
 
       if (editingId) {
 
