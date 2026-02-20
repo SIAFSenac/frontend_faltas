@@ -28,39 +28,37 @@ export default function CoordinatorDashboard() {
 
   return (
     <Layout>
-
-      <h4 className="mb-4">Dashboard Acompanhamento</h4>
-
-      <div className="row mb-4">
-        <div className="col-md-3">
-          <div className="card text-center shadow-sm">
-            <div className="card-body">
-              <h5>Total em Acompanhamento</h5>
-              <h2>{summary.total}</h2>
-            </div>
-          </div>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h4 className="mb-1">Dashboard de Acompanhamento</h4>
+          <small className="text-muted">Visão geral dos casos em andamento</small>
         </div>
       </div>
 
-      <div className="row">
-        {steps.map(step => (
-          <div className="col-md-3" key={step.key}>
-            <div
-              className="card shadow-sm cursor-pointer"
-              style={{ cursor: "pointer" }}
-              onClick={() =>
-                navigate(`/coordinator/kanban/${step.key}`)
-              }
-            >
-              <div className="card-body text-center">
-                <h6>{step.label}</h6>
-                <h3>{summary.steps[step.key]}</h3>
-              </div>
-            </div>
+      <div className="kpi-grid mb-4">
+        <div className="kpi-card">
+          <div className="kpi-title">Total em Acompanhamento</div>
+          <div className="kpi-value kpi-accent">{summary.total}</div>
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        {steps.map((step) => (
+          <div
+            key={step.key}
+            className="kpi-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate(`/coordinator/kanban/${step.key}`)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") navigate(`/coordinator/kanban/${step.key}`);
+            }}
+          >
+            <div className="kpi-title">{step.label}</div>
+            <div className="kpi-value">{summary.steps[step.key]}</div>
           </div>
         ))}
       </div>
-
     </Layout>
   );
 }

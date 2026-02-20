@@ -1,11 +1,51 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AbsenceModal from "./AbsenceModal";
+import Swal from "sweetalert2";
+import { api } from "../api";
 
-export default function StudentList({ students }) {
+export default function StudentList({ students, onRefresh }) {
 
   const navigate = useNavigate();
   const [selectedStudent, setSelectedStudent] = useState(null);
+
+  async function resolveRisk(student) {
+    const confirm = await Swal.fire({
+      title: "Resolver caso?",
+      text: "Marcar como resolvido pelo instrutor?",
+      icon: "question",
+      showCancelButton: true,
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const followUpsResponse = await api.get(`/followups/student/${student.id}`);
+      const activeFollowUp = (followUpsResponse.data || []).find(
+        (item) => item.status === "IN_PROGRESS"
+      );
+
+      if (!activeFollowUp) {
+        await Swal.fire("Nenhum acompanhamento ativo encontrado.");
+        return;
+      }
+
+      await api.put(`/followups/resolve/${activeFollowUp.id}`, {
+        resolvedBy: "INSTRUCTOR",
+      });
+
+      await Swal.fire("Resolvido", "Caso marcado como resolvido.", "success");
+      if (onRefresh) {
+        onRefresh();
+      }
+    } catch (error) {
+      await Swal.fire(
+        "Erro",
+        error.response?.data?.error || "NÃ£o foi possÃ­vel resolver o caso.",
+        "error"
+      );
+    }
+  }
 
   return (
     <div>
@@ -45,6 +85,15 @@ export default function StudentList({ students }) {
               >
                 Lançar Falta
               </button>
+
+              {student.riskFlag && (
+                <button
+                  className="btn btn-outline-success btn-sm"
+                  onClick={() => resolveRisk(student)}
+                >
+                  Resolver Risco
+                </button>
+              )}
 
             </div>
 

@@ -3,9 +3,14 @@ import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
+import {
+  buildErrorHtml,
+  isBlank,
+  isPhone,
+  isPositiveInt,
+} from "../utils/validation";
 
 export default function StudentManagement() {
-
   const navigate = useNavigate();
 
   const [students, setStudents] = useState([]);
@@ -19,7 +24,7 @@ export default function StudentManagement() {
     name: "",
     registrationNumber: "",
     phone: "",
-    classId: ""
+    classId: "",
   });
 
   const [page, setPage] = useState(1);
@@ -41,7 +46,6 @@ export default function StudentManagement() {
 
   async function fetchStudents(pageNumber = 1, classId = selectedClass) {
     try {
-
       let url = `/students?page=${pageNumber}&limit=10`;
 
       if (classId) {
@@ -50,7 +54,6 @@ export default function StudentManagement() {
 
       const response = await api.get(url);
 
-      // 🔥 Compatível com backend paginado OU array simples
       if (Array.isArray(response.data)) {
         setStudents(response.data);
         setPage(1);
@@ -60,7 +63,6 @@ export default function StudentManagement() {
         setPage(response.data.page || 1);
         setTotalPages(response.data.totalPages || 1);
       }
-
     } catch (error) {
       setStudents([]);
       setPage(1);
@@ -74,7 +76,7 @@ export default function StudentManagement() {
       name: "",
       registrationNumber: "",
       phone: "",
-      classId: ""
+      classId: "",
     });
     setShowModal(true);
   }
@@ -85,13 +87,39 @@ export default function StudentManagement() {
       name: student.name,
       registrationNumber: student.registrationNumber,
       phone: student.phone || "",
-      classId: student.classId
+      classId: student.classId,
     });
     setShowModal(true);
   }
 
   async function save() {
     try {
+      const errors = [];
+
+      if (isBlank(form.name)) {
+        errors.push("Nome é obrigatório.");
+      }
+
+      if (isBlank(form.registrationNumber)) {
+        errors.push("Matrícula é obrigatória.");
+      }
+
+      if (!isPositiveInt(form.classId)) {
+        errors.push("Selecione uma turma válida.");
+      }
+
+      if (!isBlank(form.phone) && !isPhone(form.phone)) {
+        errors.push("Telefone inválido.");
+      }
+
+      if (errors.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Campos inválidos",
+          html: buildErrorHtml(errors),
+        });
+        return;
+      }
 
       if (editing) {
         await api.put(`/students/${editing.id}`, form);
@@ -103,7 +131,6 @@ export default function StudentManagement() {
 
       setShowModal(false);
       fetchStudents(page);
-
     } catch (error) {
       Swal.fire(
         "Erro",
@@ -114,12 +141,11 @@ export default function StudentManagement() {
   }
 
   async function remove(id) {
-
     const confirm = await Swal.fire({
       title: "Excluir aluno?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#d33"
+      confirmButtonColor: "#d33",
     });
 
     if (!confirm.isConfirmed) return;
@@ -129,7 +155,6 @@ export default function StudentManagement() {
   }
 
   function statusBadge(status) {
-
     if (status === "MONITORING")
       return <span className="badge bg-warning text-dark">Monitoramento</span>;
 
@@ -141,18 +166,15 @@ export default function StudentManagement() {
 
   return (
     <Layout>
-
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h4>Gerenciamento de Alunos</h4>
         <button className="btn btn-primary" onClick={openNew}>
-          + Novo Aluno
+          Novo Aluno
         </button>
       </div>
 
-      {/* Filtro por turma */}
       <div className="card shadow-sm mb-3">
         <div className="card-body">
-
           <label>Filtrar por Turma</label>
 
           <select
@@ -165,20 +187,17 @@ export default function StudentManagement() {
             }}
           >
             <option value="">Todas</option>
-            {classes.map(c => (
+            {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </select>
-
         </div>
       </div>
 
-      {/* Tabela */}
       <div className="card shadow-sm">
         <div className="card-body">
-
           <table className="table table-hover align-middle">
             <thead>
               <tr>
@@ -191,8 +210,7 @@ export default function StudentManagement() {
               </tr>
             </thead>
             <tbody>
-
-              {students.map(s => (
+              {students.map((s) => (
                 <tr key={s.id}>
                   <td>{s.name}</td>
                   <td>{s.registrationNumber}</td>
@@ -201,39 +219,34 @@ export default function StudentManagement() {
                   <td>{statusBadge(s.status)}</td>
                   <td className="text-center">
                     <div className="d-flex justify-content-center gap-2">
-
                       <button
                         className="btn btn-sm btn-outline-primary"
                         onClick={() => openEdit(s)}
                       >
-                        ✏️
+                        Editar
                       </button>
 
                       <button
                         className="btn btn-sm btn-outline-danger"
                         onClick={() => remove(s.id)}
                       >
-                        🗑
+                        Excluir
                       </button>
 
                       <button
                         className="btn btn-sm btn-outline-dark"
                         onClick={() => navigate(`/students/${s.id}/details`)}
                       >
-                        👁
+                        Detalhes
                       </button>
-
                     </div>
                   </td>
                 </tr>
               ))}
-
             </tbody>
           </table>
 
-          {/* Paginação */}
           <div className="d-flex justify-content-center align-items-center mt-3">
-
             <button
               className="btn btn-outline-secondary me-3"
               disabled={page <= 1}
@@ -253,17 +266,13 @@ export default function StudentManagement() {
             >
               Próxima
             </button>
-
           </div>
-
         </div>
       </div>
 
-      {/* MODAL */}
       {showModal && (
         <div className="custom-modal-overlay">
           <div className="custom-modal">
-
             <h5>{editing ? "Editar Aluno" : "Novo Aluno"}</h5>
 
             <div className="mb-3">
@@ -271,9 +280,7 @@ export default function StudentManagement() {
               <input
                 className="form-control"
                 value={form.name}
-                onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
 
@@ -293,9 +300,7 @@ export default function StudentManagement() {
               <input
                 className="form-control"
                 value={form.phone}
-                onChange={(e) =>
-                  setForm({ ...form, phone: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
             </div>
 
@@ -304,12 +309,10 @@ export default function StudentManagement() {
               <select
                 className="form-select"
                 value={form.classId}
-                onChange={(e) =>
-                  setForm({ ...form, classId: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, classId: e.target.value })}
               >
                 <option value="">Selecione</option>
-                {classes.map(c => (
+                {classes.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -325,18 +328,13 @@ export default function StudentManagement() {
                 Cancelar
               </button>
 
-              <button
-                className="btn btn-primary"
-                onClick={save}
-              >
+              <button className="btn btn-primary" onClick={save}>
                 Salvar
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </Layout>
   );
 }

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { api } from "../api";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import logo from "../assets/logo.png";
+import { buildErrorHtml, isBlank, isEmail } from "../utils/validation";
 
 export default function Login() {
 
@@ -10,6 +12,25 @@ export default function Login() {
   const navigate = useNavigate();
 
   async function handleLogin() {
+    const errors = [];
+
+    if (!isEmail(email)) {
+      errors.push("Informe um email válido.");
+    }
+
+    if (isBlank(password)) {
+      errors.push("Informe a senha.");
+    }
+
+    if (errors.length > 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Campos inválidos",
+        html: buildErrorHtml(errors),
+      });
+      return;
+    }
+
     try {
       const response = await api.post("/auth/login", {
         email,
@@ -26,7 +47,7 @@ export default function Login() {
       }
 
     } catch {
-      alert("Login inválido");
+      Swal.fire("Erro", "Login inválido.", "error");
     }
   }
 

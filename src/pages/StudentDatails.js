@@ -3,6 +3,12 @@ import { useParams } from "react-router-dom";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
+import {
+  buildErrorHtml,
+  isBlank,
+  isEmail,
+  isPhone,
+} from "../utils/validation";
 
 export default function StudentDetails() {
 
@@ -50,6 +56,34 @@ export default function StudentDetails() {
 
   async function saveResponsible() {
     try {
+      const errors = [];
+
+      if (isBlank(responsibleForm.name)) {
+        errors.push("Nome é obrigatório.");
+      }
+
+      if (isBlank(responsibleForm.relationship)) {
+        errors.push("Parentesco é obrigatório.");
+      }
+
+      if (isBlank(responsibleForm.phone)) {
+        errors.push("Telefone é obrigatório.");
+      } else if (!isPhone(responsibleForm.phone)) {
+        errors.push("Telefone inválido.");
+      }
+
+      if (!isBlank(responsibleForm.email) && !isEmail(responsibleForm.email)) {
+        errors.push("Email inválido.");
+      }
+
+      if (errors.length > 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "Campos inválidos",
+          html: buildErrorHtml(errors),
+        });
+        return;
+      }
 
       if (editingResponsible) {
         await api.put(
