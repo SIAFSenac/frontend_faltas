@@ -62,7 +62,10 @@ return (
         </select>
 
         {selectedClass && (
-          <StudentList students={students} />
+          <StudentList
+            students={students}
+            onRefresh={() => fetchStudents(selectedClass)}
+          />
         )}
 
       </div>

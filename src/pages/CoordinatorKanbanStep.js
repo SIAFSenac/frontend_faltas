@@ -39,7 +39,9 @@ export default function CoordinatorKanbanStep() {
   }
 
   async function resolve(id) {
-    await api.put(`/followups/resolve/${id}`);
+    await api.put(`/followups/resolve/${id}`, {
+      resolvedBy: "COORDINATION",
+    });
     fetchData(page);
   }
 
@@ -127,6 +129,7 @@ export default function CoordinatorKanbanStep() {
 
           const currentIndex = stepsOrder.indexOf(followUp.currentStep);
           const canGoBack = currentIndex > 0;
+          const canAdvance = currentIndex >= 0 && currentIndex < stepsOrder.length - 1;
 
           return (
             <div key={followUp.id} className="col-md-4 mb-3">
@@ -190,6 +193,7 @@ export default function CoordinatorKanbanStep() {
 
                     <button
                       className="btn btn-sm btn-outline-primary"
+                      disabled={!canAdvance}
                       onClick={() => advance(followUp.id)}
                     >
                       Avançar Etapa
@@ -303,3 +307,5 @@ export default function CoordinatorKanbanStep() {
     </Layout>
   );
 }
+
+

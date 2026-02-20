@@ -48,7 +48,9 @@ export default function CoordinatorKanban() {
 
     if (!confirmAction.isConfirmed) return;
 
-    await api.put(`/followups/resolve/${id}`);
+    await api.put(`/followups/resolve/${id}`, {
+      resolvedBy: "COORDINATION",
+    });
     fetchData();
   }
 
