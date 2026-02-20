@@ -7,13 +7,21 @@ export default function HistoryModal({ followUpId, onClose }) {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
-    fetchHistory();
-  }, []);
+    let isMounted = true;
 
-  async function fetchHistory() {
-    const response = await api.get(`/followups/${followUpId}/history`);
-    setHistory(response.data);
-  }
+    async function loadHistory() {
+      const response = await api.get(`/followups/${followUpId}/history`);
+      if (isMounted) {
+        setHistory(response.data);
+      }
+    }
+
+    loadHistory();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [followUpId]);
 
   return (
     <div className="custom-modal-overlay">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import { Bar } from "react-chartjs-2";
@@ -35,16 +35,12 @@ export default function DashboardAnalytics() {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    fetchResolved(1);
-  }, [resolvedByFilter, resolvedQuery]);
-
   async function fetchData() {
     const response = await api.get("/dashboard/analytics");
     setData(response.data);
   }
 
-  async function fetchResolved(pageNumber = 1) {
+  const fetchResolved = useCallback(async (pageNumber = 1) => {
     const params = new URLSearchParams();
     params.set("page", String(pageNumber));
     params.set("limit", "10");
@@ -61,7 +57,11 @@ export default function DashboardAnalytics() {
     setResolvedCases(response.data.data || []);
     setResolvedPage(response.data.page || 1);
     setResolvedTotalPages(response.data.totalPages || 1);
-  }
+  }, [resolvedByFilter, resolvedQuery]);
+
+  useEffect(() => {
+    fetchResolved(1);
+  }, [fetchResolved]);
 
   if (!data) return <Layout><p>Carregando...</p></Layout>;
 

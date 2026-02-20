@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
@@ -30,21 +30,16 @@ export default function StudentManagement() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  useEffect(() => {
-    fetchClasses();
-    fetchStudents(1);
-  }, []);
-
-  async function fetchClasses() {
+  const fetchClasses = useCallback(async () => {
     try {
       const response = await api.get("/classes");
       setClasses(Array.isArray(response.data) ? response.data : []);
     } catch {
       setClasses([]);
     }
-  }
+  }, []);
 
-  async function fetchStudents(pageNumber = 1, classId = selectedClass) {
+  const fetchStudents = useCallback(async (pageNumber = 1, classId = selectedClass) => {
     try {
       let url = `/students?page=${pageNumber}&limit=10`;
 
@@ -68,7 +63,13 @@ export default function StudentManagement() {
       setPage(1);
       setTotalPages(1);
     }
-  }
+  }, [selectedClass]);
+  useEffect(() => {
+    fetchClasses();
+    fetchStudents(1);
+  }, [fetchClasses, fetchStudents]);
+
+
 
   function openNew() {
     setEditing(null);
@@ -79,7 +80,7 @@ export default function StudentManagement() {
       classId: "",
     });
     setShowModal(true);
-  }
+  }, [selectedClass]);
 
   function openEdit(student) {
     setEditing(student);
@@ -338,3 +339,7 @@ export default function StudentManagement() {
     </Layout>
   );
 }
+
+
+
+

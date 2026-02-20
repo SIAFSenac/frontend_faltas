@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import Layout from "../components/Layout";
@@ -19,11 +19,7 @@ export default function CoordinatorKanbanStep() {
   const [viewHistory, setViewHistory] = useState(null);
   const [viewAbsences, setViewAbsences] = useState(null);
 
-  useEffect(() => {
-    fetchData(1);
-  }, [step]);
-
-  async function fetchData(pageNumber) {
+  const fetchData = useCallback(async (pageNumber) => {
     const response = await api.get(
       `/followups?step=${step}&page=${pageNumber}&limit=20`
     );
@@ -31,7 +27,11 @@ export default function CoordinatorKanbanStep() {
     setFollowUps(response.data.data || []);
     setPage(response.data.page);
     setTotalPages(response.data.totalPages);
-  }
+  }, [step]);
+
+  useEffect(() => {
+    fetchData(1);
+  }, [fetchData]);
 
   async function advance(id) {
     await api.put(`/followups/advance/${id}`);
@@ -117,8 +117,6 @@ export default function CoordinatorKanbanStep() {
 
           const student = followUp?.student;
           if (!student) return null;
-
-          const absences = student.absences ?? [];
 
           const stepsOrder = [
           "STEP_1_STUDENT_WPP",

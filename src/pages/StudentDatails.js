@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api";
 import Layout from "../components/Layout";
@@ -32,11 +32,7 @@ export default function StudentDetails() {
     primaryContact: false
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  async function fetchData() {
+  const fetchData = useCallback(async () => {
     try {
 
       const studentRes = await api.get(`/students/${id}`);
@@ -52,7 +48,12 @@ export default function StudentDetails() {
     } catch (error) {
       Swal.fire("Erro", "Não foi possível carregar os dados.", "error");
     }
-  }
+  }, [id]);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+
 
   async function saveResponsible() {
     try {
@@ -404,3 +405,7 @@ export default function StudentDetails() {
     </Layout>
   );
 }
+
+
+
+

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../api";
 import Layout from "../components/Layout";
@@ -18,18 +18,19 @@ export default function StudentAbsencesPage() {
   const [editDate, setEditDate] = useState("");
   const [editReason, setEditReason] = useState("");
 
-  useEffect(() => {
-    fetchAbsences();
-  }, []);
-
-  async function fetchAbsences() {
+  const fetchAbsences = useCallback(async () => {
     try {
       const response = await api.get(`/absences/student/${id}`);
       setAbsences(response.data);
     } catch {
       Swal.fire("Erro", "Não foi possível carregar as faltas.", "error");
     }
-  }
+  }, [id]);
+  useEffect(() => {
+    fetchAbsences();
+  }, [fetchAbsences]);
+
+
 
   async function handleDelete(absenceId) {
     const confirm = await Swal.fire({
@@ -204,3 +205,7 @@ export default function StudentAbsencesPage() {
     </Layout>
   );
 }
+
+
+
+

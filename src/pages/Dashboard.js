@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import StudentList from "../components/StudentList";
 import Layout from "../components/Layout";
@@ -12,34 +12,29 @@ export default function Dashboard() {
 
   const user = JSON.parse(localStorage.getItem("user"));
 
+  const fetchClasses = useCallback(async () => {
+    const response = await api.get("/classes");
+    const filtered = response.data.filter(
+      (c) => c.instructorId === user.id
+    );
+    setClasses(filtered);
+  }, [user.id]);
+
   useEffect(() => {
     fetchClasses();
+  }, [fetchClasses]);
+
+  const fetchStudents = useCallback(async (classId) => {
+    const response = await api.get(`/students/class/${classId}`);
+    setStudents(response.data);
   }, []);
 
   useEffect(() => {
     if (selectedClass) {
       fetchStudents(selectedClass);
     }
-  }, [selectedClass]);
+  }, [selectedClass, fetchStudents]);
 
-  async function fetchClasses() {
-    const response = await api.get("/classes");
-    const filtered = response.data.filter(
-      (c) => c.instructorId === user.id
-    );
-    setClasses(filtered);
-  }
-
-async function fetchStudents(classId) {
-  const response = await api.get(`/students/class/${classId}`);
-  setStudents(response.data);
-}
-
-
-  function handleLogout() {
-    localStorage.clear();
-    window.location.href = "/";
-  }
 
 return (
   <Layout>
