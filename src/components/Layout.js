@@ -15,13 +15,38 @@ export default function Layout({ children }) {
     return location.pathname.startsWith(path);
   }
 
+  function canNavigateTo(href) {
+    if (!href) return false;
+    if (href === "/") return true;
+
+    if (user?.role === "INSTRUCTOR") {
+      return href === "/dashboard" || /^\/students\/\d+\/absences$/.test(href);
+    }
+
+    if (user?.role === "COORDINATION") {
+      return (
+        href === "/coordinator" ||
+        href === "/analytics" ||
+        href === "/analytics/evasions" ||
+        href === "/instructors" ||
+        href === "/classes" ||
+        href === "/students" ||
+        /^\/coordinator\/kanban\/[^/]+$/.test(href) ||
+        /^\/students\/\d+\/details$/.test(href)
+      );
+    }
+
+    return false;
+  }
+
   function getBreadcrumbs() {
     const path = location.pathname;
     const map = {
       "/dashboard": "Minhas Turmas",
       "/coordinator": "Acompanhamento",
       "/coordinator/kanban": "Kanban",
-      "/analytics": "Dashboard Analítico",
+      "/analytics": "Dashboard Analitico",
+      "/analytics/evasions": "Alunos Evadidos",
       "/instructors": "Instrutores",
       "/classes": "Turmas",
       "/students": "Alunos",
@@ -30,7 +55,7 @@ export default function Layout({ children }) {
     if (path === "/") return [];
 
     const parts = path.split("/").filter(Boolean);
-    const crumbs = [{ label: "Início", href: user?.role === "COORDINATION" ? "/coordinator" : "/dashboard" }];
+    const crumbs = [{ label: "Inicio", href: user?.role === "COORDINATION" ? "/coordinator" : "/dashboard" }];
 
     const fullPath = parts.reduce((acc, part) => {
       const next = `${acc}/${part}`;
@@ -46,10 +71,13 @@ export default function Layout({ children }) {
 
     if (fullPath.startsWith("/students/") && fullPath.endsWith("/absences")) {
       crumbs.pop();
-      crumbs.push({ label: "Histórico de Faltas", href: fullPath });
+      crumbs.push({ label: "Historico de Faltas", href: fullPath });
     }
 
-    return crumbs;
+    return crumbs.map((crumb) => ({
+      ...crumb,
+      clickable: canNavigateTo(crumb.href),
+    }));
   }
 
   const breadcrumbs = getBreadcrumbs();
@@ -61,9 +89,9 @@ export default function Layout({ children }) {
           <img src={logo} alt="SIMF" className="sidebar-logo" />
 
           <div className="sidebar-title">
-            Sistema de Monitoramento
+            Sistema para Monitoramento
             <br />
-            de Frequência
+            de Frequencia
           </div>
         </div>
 
@@ -111,7 +139,7 @@ export default function Layout({ children }) {
                 className={`menu-item ${isActive("/analytics") ? "active" : ""}`}
                 onClick={() => navigate("/analytics")}
               >
-                Dashboard Analítico
+                Dashboard Analitico
               </button>
             </>
           )}
@@ -132,13 +160,17 @@ export default function Layout({ children }) {
             {breadcrumbs.map((crumb, index) => (
               <span key={crumb.href || index} className="breadcrumb-item">
                 {index > 0 && <span className="breadcrumb-sep">/</span>}
-                <button
-                  type="button"
-                  className="breadcrumb-link"
-                  onClick={() => navigate(crumb.href)}
-                >
-                  {crumb.label}
-                </button>
+                {crumb.clickable ? (
+                  <button
+                    type="button"
+                    className="breadcrumb-link"
+                    onClick={() => navigate(crumb.href)}
+                  >
+                    {crumb.label}
+                  </button>
+                ) : (
+                  <span className="breadcrumb-link">{crumb.label}</span>
+                )}
               </span>
             ))}
           </div>

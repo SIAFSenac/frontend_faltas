@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
+import { onDataChanged } from "../services/socketService";
 
 export default function CoordinatorDashboard() {
 
@@ -10,6 +11,14 @@ export default function CoordinatorDashboard() {
 
   useEffect(() => {
     fetchSummary();
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onDataChanged(() => {
+      fetchSummary();
+    });
+
+    return () => unsubscribe();
   }, []);
 
   async function fetchSummary() {

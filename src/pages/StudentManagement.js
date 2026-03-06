@@ -80,7 +80,7 @@ export default function StudentManagement() {
       classId: "",
     });
     setShowModal(true);
-  }, [selectedClass]);
+  }
 
   function openEdit(student) {
     setEditing(student);

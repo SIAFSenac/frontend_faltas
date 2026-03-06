@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
 import Swal from "sweetalert2";
@@ -8,6 +8,10 @@ export default function ClassManagement() {
 
   const [classes, setClasses] = useState([]);
   const [instructors, setInstructors] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [query, setQuery] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -17,22 +21,50 @@ export default function ClassManagement() {
     instructorId: ""
   });
 
-  useEffect(() => {
-    fetchClasses();
-    fetchInstructors();
+  const fetchClasses = useCallback(async (pageNumber = 1, q = "") => {
+    const params = new URLSearchParams();
+    params.set("page", String(pageNumber));
+    params.set("limit", "10");
+    if (q) {
+      params.set("q", q);
+    }
+    const response = await api.get(`/classes?${params.toString()}`);
+
+    if (Array.isArray(response.data)) {
+      setClasses(response.data);
+      setPage(1);
+      setTotalPages(1);
+      return;
+    }
+
+    setClasses(response.data?.data || []);
+    setPage(response.data?.page || 1);
+    setTotalPages(response.data?.totalPages || 1);
   }, []);
 
-  async function fetchClasses() {
-    const response = await api.get("/classes");
-    setClasses(response.data);
-  }
-
-  async function fetchInstructors() {
+  const fetchInstructors = useCallback(async () => {
     const response = await api.get("/instructors");
     const instructorFilter = response.data?.filter((instructor) => instructor.role === "INSTRUCTOR")
 
     
     setInstructors(instructorFilter);
+  }, []);
+
+  useEffect(() => {
+    fetchClasses(1, "");
+    fetchInstructors();
+  }, [fetchClasses, fetchInstructors]);
+
+  function applyFilter() {
+    const nextQuery = searchInput.trim();
+    setQuery(nextQuery);
+    fetchClasses(1, nextQuery);
+  }
+
+  function clearFilter() {
+    setSearchInput("");
+    setQuery("");
+    fetchClasses(1, "");
   }
 
   function openNew() {
@@ -85,7 +117,7 @@ export default function ClassManagement() {
       }
 
       setShowModal(false);
-      fetchClasses();
+      fetchClasses(page, query);
     } catch (error) {
       Swal.fire("Erro", error.response?.data?.error || "Erro ao salvar.", "error");
     }
@@ -102,7 +134,7 @@ export default function ClassManagement() {
     if (!confirm.isConfirmed) return;
 
     await api.delete(`/classes/${id}`);
-    fetchClasses();
+    fetchClasses(page, query);
   }
 
   return (
@@ -117,6 +149,35 @@ export default function ClassManagement() {
 
       <div className="card shadow-sm">
         <div className="card-body">
+          <div className="row g-2 mb-3">
+            <div className="col-md-6">
+              <input
+                className="form-control"
+                placeholder="Buscar por nome da turma ou curso"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") applyFilter();
+                }}
+              />
+            </div>
+
+            <div className="col-md-6 d-flex gap-2">
+              <button
+                className="btn btn-outline-primary"
+                onClick={applyFilter}
+              >
+                Filtrar
+              </button>
+
+              <button
+                className="btn btn-outline-secondary"
+                onClick={clearFilter}
+              >
+                Limpar
+              </button>
+            </div>
+          </div>
 
           <table className="table table-hover align-middle">
             <thead>
@@ -152,6 +213,28 @@ export default function ClassManagement() {
               ))}
             </tbody>
           </table>
+
+          <div className="d-flex justify-content-center align-items-center mt-3">
+            <button
+              className="btn btn-outline-secondary me-3"
+              disabled={page <= 1}
+              onClick={() => fetchClasses(page - 1, query)}
+            >
+              Anterior
+            </button>
+
+            <span>
+              Página {page} de {totalPages}
+            </span>
+
+            <button
+              className="btn btn-outline-secondary ms-3"
+              disabled={page >= totalPages}
+              onClick={() => fetchClasses(page + 1, query)}
+            >
+              Próxima
+            </button>
+          </div>
 
         </div>
       </div>

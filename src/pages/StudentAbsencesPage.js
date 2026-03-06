@@ -6,7 +6,6 @@ import Swal from "sweetalert2";
 import { buildErrorHtml, isValidDate } from "../utils/validation";
 
 export default function StudentAbsencesPage() {
-
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -14,23 +13,39 @@ export default function StudentAbsencesPage() {
   const studentName = location.state?.studentName || "Aluno";
 
   const [absences, setAbsences] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [editingId, setEditingId] = useState(null);
   const [editDate, setEditDate] = useState("");
   const [editReason, setEditReason] = useState("");
 
-  const fetchAbsences = useCallback(async () => {
-    try {
-      const response = await api.get(`/absences/student/${id}`);
-      setAbsences(response.data);
-    } catch {
-      Swal.fire("Erro", "Não foi possível carregar as faltas.", "error");
-    }
-  }, [id]);
+  const fetchAbsences = useCallback(
+    async (pageNumber = 1) => {
+      try {
+        const response = await api.get(
+          `/absences/student/${id}?page=${pageNumber}&limit=9`
+        );
+
+        if (Array.isArray(response.data)) {
+          setAbsences(response.data);
+          setPage(1);
+          setTotalPages(1);
+          return;
+        }
+
+        setAbsences(response.data?.data || []);
+        setPage(response.data?.page || 1);
+        setTotalPages(response.data?.totalPages || 1);
+      } catch {
+        Swal.fire("Erro", "Não foi possível carregar as faltas.", "error");
+      }
+    },
+    [id]
+  );
+
   useEffect(() => {
-    fetchAbsences();
+    fetchAbsences(1);
   }, [fetchAbsences]);
-
-
 
   async function handleDelete(absenceId) {
     const confirm = await Swal.fire({
@@ -38,7 +53,7 @@ export default function StudentAbsencesPage() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Sim",
-      cancelButtonText: "Cancelar"
+      cancelButtonText: "Cancelar",
     });
 
     if (!confirm.isConfirmed) return;
@@ -47,13 +62,12 @@ export default function StudentAbsencesPage() {
 
     Swal.fire("Sucesso", "Falta removida.", "success");
 
-    fetchAbsences();
+    fetchAbsences(page);
   }
 
   function startEdit(absence) {
     setEditingId(absence.id);
 
-    // Ajuste correto de data
     const formatted = new Date(absence.date).toISOString().split("T")[0];
 
     setEditDate(formatted);
@@ -61,7 +75,6 @@ export default function StudentAbsencesPage() {
   }
 
   async function saveEdit() {
-
     try {
       const errors = [];
 
@@ -80,14 +93,13 @@ export default function StudentAbsencesPage() {
 
       await api.put(`/absences/${editingId}`, {
         date: editDate,
-        reason: editReason
+        reason: editReason,
       });
 
       Swal.fire("Sucesso", "Falta atualizada.", "success");
 
       setEditingId(null);
-      fetchAbsences();
-
+      fetchAbsences(page);
     } catch (error) {
       Swal.fire("Erro", error.response?.data?.error || "Erro ao atualizar.", "error");
     }
@@ -95,34 +107,23 @@ export default function StudentAbsencesPage() {
 
   return (
     <Layout>
-
       <div className="container-fluid">
-
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h4>Histórico de Faltas - {studentName}</h4>
 
-          <button
-            className="btn btn-secondary"
-            onClick={() => navigate("/dashboard")}
-          >
-            ← Voltar
+          <button className="btn btn-secondary" onClick={() => navigate("/dashboard")}>
+             Voltar
           </button>
         </div>
 
         {absences.length === 0 ? (
-          <div className="alert alert-info">
-            Nenhuma falta registrada.
-          </div>
+          <div className="alert alert-info">Nenhuma falta registrada.</div>
         ) : (
           <div className="row">
-            {absences.map(absence => (
-
+            {absences.map((absence) => (
               <div key={absence.id} className="col-md-6 col-lg-4 mb-3">
-
                 <div className="card shadow-sm">
-
                   <div className="card-body">
-
                     {editingId === absence.id ? (
                       <>
                         <div className="mb-2">
@@ -145,10 +146,7 @@ export default function StudentAbsencesPage() {
                         </div>
 
                         <div className="d-flex gap-2">
-                          <button
-                            className="btn btn-success btn-sm"
-                            onClick={saveEdit}
-                          >
+                          <button className="btn btn-success btn-sm" onClick={saveEdit}>
                             Salvar
                           </button>
 
@@ -162,16 +160,11 @@ export default function StudentAbsencesPage() {
                       </>
                     ) : (
                       <>
-                        <h6 className="fw-bold">
-                          {absence.date.split("-").reverse().join("/")}
-                        </h6>
+                        <h6 className="fw-bold">{absence.date.split("-").reverse().join("/")}</h6>
 
-                        <p className="text-muted">
-                          {absence.reason || "Sem motivo informado"}
-                        </p>
+                        <p className="text-muted">{absence.reason || "Sem motivo informado"}</p>
 
                         <div className="d-flex gap-2">
-
                           <button
                             className="btn btn-outline-primary btn-sm"
                             onClick={() => startEdit(absence)}
@@ -185,27 +178,39 @@ export default function StudentAbsencesPage() {
                           >
                             Excluir
                           </button>
-
                         </div>
                       </>
                     )}
-
                   </div>
-
                 </div>
-
               </div>
-
             ))}
           </div>
         )}
 
-      </div>
+        <div className="d-flex justify-content-center align-items-center mt-3">
+          <button
+            className="btn btn-outline-secondary me-3"
+            disabled={page <= 1}
+            onClick={() => fetchAbsences(page - 1)}
+          >
+            Anterior
+          </button>
 
+          <span>
+            Página {page} de {totalPages}
+          </span>
+
+          <button
+            className="btn btn-outline-secondary ms-3"
+            disabled={page >= totalPages}
+            onClick={() => fetchAbsences(page + 1)}
+          >
+            Próxima
+          </button>
+        </div>
+      </div>
     </Layout>
   );
 }
-
-
-
 

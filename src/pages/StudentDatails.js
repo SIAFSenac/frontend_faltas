@@ -9,6 +9,7 @@ import {
   isEmail,
   isPhone,
 } from "../utils/validation";
+import { getStepLabel } from "../utils/follow-up-steps";
 
 export default function StudentDetails() {
 
@@ -39,11 +40,16 @@ export default function StudentDetails() {
       const respRes = await api.get(`/responsibles/student/${id}`);
       const absRes = await api.get(`/absences/student/${id}`);
       const followRes = await api.get(`/followups/student/${id}`);
+      const followData = Array.isArray(followRes.data)
+        ? (followRes.data.find((item) => item.status === "IN_PROGRESS")
+            || followRes.data[0]
+            || null)
+        : (followRes.data || null);
 
       setStudent(studentRes.data);
       setResponsibles(respRes.data);
       setAbsences(absRes.data);
-      setFollowUp(followRes.data);
+      setFollowUp(followData);
 
     } catch (error) {
       Swal.fire("Erro", "Não foi possível carregar os dados.", "error");
@@ -188,7 +194,7 @@ export default function StudentDetails() {
           <p><strong>Matrícula:</strong> {student.registrationNumber}</p>
           <p><strong>Telefone:</strong> {student.phone || "-"}</p>
           <p><strong>Turma:</strong> {student.class?.name}</p>
-          <p><strong>Status:</strong> {student.status}</p>
+          <p><strong>Status:</strong> {getStudentStatusLabel(student.status)}</p>
         </div>
       )}
 
@@ -305,8 +311,8 @@ export default function StudentDetails() {
             <p>Nenhum acompanhamento ativo.</p>
           ) : (
             <>
-              <p><strong>Status:</strong> {followUp.status}</p>
-              <p><strong>Etapa Atual:</strong> {followUp.currentStep}</p>
+              <p><strong>Status:</strong> {getFollowUpStatusLabel(followUp.status)}</p>
+              <p><strong>Etapa Atual:</strong> {getStepLabel(followUp.currentStep)}</p>
               <p><strong>Iniciado em:</strong> {new Date(followUp.createdAt).toLocaleDateString()}</p>
             </>
           )}
@@ -409,3 +415,16 @@ export default function StudentDetails() {
 
 
 
+  function getFollowUpStatusLabel(status) {
+    if (status === "IN_PROGRESS") return "Em andamento";
+    if (status === "RESOLVED") return "Resolvido";
+    if (status === "EVASION_CONFIRMED") return "Evasão confirmada";
+    return status || "-";
+  }
+
+  function getStudentStatusLabel(status) {
+    if (status === "ACTIVE") return "Ativo";
+    if (status === "MONITORING") return "Monitoramento";
+    if (status === "EVASION") return "Evasão";
+    return status || "-";
+  }

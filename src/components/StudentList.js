@@ -4,7 +4,13 @@ import AbsenceModal from "./AbsenceModal";
 import Swal from "sweetalert2";
 import { api } from "../api";
 
-export default function StudentList({ students, onRefresh }) {
+export default function StudentList({
+  students,
+  onRefresh,
+  page = 1,
+  totalPages = 1,
+  onPageChange
+}) {
 
   const navigate = useNavigate();
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -106,6 +112,30 @@ export default function StudentList({ students, onRefresh }) {
           student={selectedStudent}
           onClose={() => setSelectedStudent(null)}
         />
+      )}
+
+      {onPageChange && (
+        <div className="d-flex justify-content-center align-items-center mt-3">
+          <button
+            className="btn btn-outline-secondary me-3"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+          >
+            Anterior
+          </button>
+
+          <span>
+            Página {page} de {totalPages}
+          </span>
+
+          <button
+            className="btn btn-outline-secondary ms-3"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1)}
+          >
+            Próxima
+          </button>
+        </div>
       )}
 
     </div>

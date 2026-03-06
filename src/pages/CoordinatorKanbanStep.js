@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import RegisterAttemptModal from "../components/RegisterAttemptModal";
 import HistoryModal from "../components/HistoryModal";
 import { getStepLabel } from "../utils/follow-up-steps";
+import { onDataChanged } from "../services/socketService";
 
 export default function CoordinatorKanbanStep() {
 
@@ -32,6 +33,14 @@ export default function CoordinatorKanbanStep() {
   useEffect(() => {
     fetchData(1);
   }, [fetchData]);
+
+  useEffect(() => {
+    const unsubscribe = onDataChanged(() => {
+      fetchData(page);
+    });
+
+    return () => unsubscribe();
+  }, [page, fetchData]);
 
   async function advance(id) {
     await api.put(`/followups/advance/${id}`);
@@ -69,13 +78,21 @@ export default function CoordinatorKanbanStep() {
   function openWhatsApp(student) {
 
     let phone = null;
+    let message = "";
 
     if (step === "STEP_1_STUDENT_WPP") {
       phone = student?.phone;
+      message =
+        `Ola ${student?.name || ""}, tudo bem? ` +
+        "Aqui e da equipe pedagogica. Notamos faltas recentes e queremos entender " +
+        "se podemos te apoiar para retomar a frequencia nas aulas.";
     }
 
     if (step === "STEP_2_RESPONSIBLE_WPP") {
       phone = student?.responsibles?.[0]?.phone;
+      message =
+        `Ola! Aqui e da equipe pedagogica, sobre o(a) aluno(a) ${student?.name || ""}. ` +
+        "Notamos faltas recentes e gostaríamos de alinhar como podemos ajudar no retorno e continuidade.";
     }
 
     if (!phone) {
@@ -85,10 +102,9 @@ export default function CoordinatorKanbanStep() {
 
     const cleanPhone = phone.replace(/\D/g, "");
 
-    window.open(
-      `https://wa.me/55${cleanPhone}`,
-      "_blank"
-    );
+    const encoded = encodeURIComponent(message);
+
+    window.open(`https://wa.me/55${cleanPhone}?text=${encoded}`, "_blank");
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import Layout from "../components/Layout";
+import { useNavigate } from "react-router-dom";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -23,6 +24,7 @@ ChartJS.register(
 );
 
 export default function DashboardAnalytics() {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [resolvedCases, setResolvedCases] = useState([]);
   const [resolvedPage, setResolvedPage] = useState(1);
@@ -101,6 +103,17 @@ export default function DashboardAnalytics() {
       legend: {
         display: false,
       },
+    },
+  };
+
+  const evasionByClassOptions = {
+    ...chartOptions,
+    onClick: (_event, elements) => {
+      if (!elements?.length) return;
+      const index = elements[0].index;
+      const classItem = (data.evasionByClass || [])[index];
+      if (!classItem?.classId) return;
+      navigate(`/analytics/evasions?classId=${classItem.classId}`);
     },
   };
 
@@ -234,9 +247,12 @@ export default function DashboardAnalytics() {
             </p>
           ) : (
             <div style={{ height: "340px" }}>
-              <Bar data={evasionByClassChart} options={chartOptions} />
+              <Bar data={evasionByClassChart} options={evasionByClassOptions} />
             </div>
           )}
+          <small className="text-muted d-block mt-2">
+            Clique em uma barra para ver os alunos evadidos da turma.
+          </small>
         </div>
         <div className="card shadow-sm p-3 mt-4">
           <div className="d-flex justify-content-between align-items-center mb-3">
@@ -322,7 +338,7 @@ export default function DashboardAnalytics() {
             </button>
 
             <span>
-              Página {resolvedPage} de {resolvedTotalPages}
+              PÃ¡gina {resolvedPage} de {resolvedTotalPages}
             </span>
 
             <button
@@ -330,7 +346,7 @@ export default function DashboardAnalytics() {
               disabled={resolvedPage >= resolvedTotalPages}
               onClick={() => fetchResolved(resolvedPage + 1)}
             >
-              Pró                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           xima
+              PrÃ³xima
             </button>
           </div>
         </div>
@@ -338,5 +354,9 @@ export default function DashboardAnalytics() {
     </Layout>
   );
 }
+
+
+
+
 
 

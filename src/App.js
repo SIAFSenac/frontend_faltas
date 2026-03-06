@@ -11,6 +11,7 @@ import GlobalLoader from "./components/GlobalLoader";
 import ClassManagement from "./pages/ClassManagement";
 import StudentManagement from "./pages/StudentManagement";
 import StudentDetails from "./pages/StudentDatails";
+import EvasionStudentsPage from "./pages/EvasionStudentsPage";
 
 
 
@@ -69,6 +70,15 @@ function App() {
           element={
             <ProtectedRoute allowedRole="COORDINATION">
               <DashboardAnalytics />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/analytics/evasions"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+              <EvasionStudentsPage />
             </ProtectedRoute>
           }
         />

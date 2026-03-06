@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import StudentList from "../components/StudentList";
 import Layout from "../components/Layout";
+import { onDataChanged } from "../services/socketService";
 
 
 export default function Dashboard() {
@@ -9,6 +10,8 @@ export default function Dashboard() {
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
   const [students, setStudents] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const user = JSON.parse(localStorage.getItem("user"));
 
@@ -24,16 +27,38 @@ export default function Dashboard() {
     fetchClasses();
   }, [fetchClasses]);
 
-  const fetchStudents = useCallback(async (classId) => {
-    const response = await api.get(`/students/class/${classId}`);
-    setStudents(response.data);
+  const fetchStudents = useCallback(async (classId, pageNumber = 1) => {
+    const response = await api.get(
+      `/students/class/${classId}?page=${pageNumber}&limit=10`
+    );
+
+    if (Array.isArray(response.data)) {
+      setStudents(response.data);
+      setPage(1);
+      setTotalPages(1);
+      return;
+    }
+
+    setStudents(response.data?.data || []);
+    setPage(response.data?.page || 1);
+    setTotalPages(response.data?.totalPages || 1);
   }, []);
 
   useEffect(() => {
     if (selectedClass) {
-      fetchStudents(selectedClass);
+      fetchStudents(selectedClass, 1);
     }
   }, [selectedClass, fetchStudents]);
+
+  useEffect(() => {
+    const unsubscribe = onDataChanged(() => {
+      if (selectedClass) {
+        fetchStudents(selectedClass, page);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [selectedClass, page, fetchStudents]);
 
 
 return (
@@ -46,7 +71,12 @@ return (
 
         <select
           className="form-select mb-4"
-          onChange={(e) => setSelectedClass(Number(e.target.value))}
+          value={selectedClass || ""}
+          onChange={(e) => {
+            const value = e.target.value;
+            setSelectedClass(value ? Number(value) : null);
+            setPage(1);
+          }}
         >
           <option value="">Selecione a turma</option>
           {classes.map((c) => (
@@ -59,7 +89,10 @@ return (
         {selectedClass && (
           <StudentList
             students={students}
-            onRefresh={() => fetchStudents(selectedClass)}
+            page={page}
+            totalPages={totalPages}
+            onRefresh={() => fetchStudents(selectedClass, page)}
+            onPageChange={(nextPage) => fetchStudents(selectedClass, nextPage)}
           />
         )}
 
