@@ -12,22 +12,16 @@ import ClassManagement from "./pages/ClassManagement";
 import StudentManagement from "./pages/StudentManagement";
 import StudentDetails from "./pages/StudentDatails";
 import EvasionStudentsPage from "./pages/EvasionStudentsPage";
-
-
-
+import AttendanceReportPage from "./pages/AttendanceReportPage";
 
 function App() {
   return (
     <BrowserRouter>
-
-      {/* 🔥 LOADING GLOBAL */}
       <GlobalLoader />
 
       <Routes>
-
         <Route path="/" element={<Login />} />
 
-        {/* INSTRUTOR */}
         <Route
           path="/dashboard"
           element={
@@ -46,7 +40,6 @@ function App() {
           }
         />
 
-        {/* COORDENADOR */}
         <Route
           path="/coordinator"
           element={
@@ -84,6 +77,15 @@ function App() {
         />
 
         <Route
+          path="/analytics/attendance-report"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+              <AttendanceReportPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/instructors"
           element={
             <ProtectedRoute allowedRole="COORDINATION">
@@ -91,6 +93,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/classes"
           element={
@@ -103,24 +106,21 @@ function App() {
         <Route
           path="/students"
           element={
-          <ProtectedRoute allowedRole="COORDINATION">
-            <StudentManagement />
-          </ProtectedRoute>
+            <ProtectedRoute allowedRole="COORDINATION">
+              <StudentManagement />
+            </ProtectedRoute>
           }
         />
 
         <Route
-         path="/students/:id/details"
-         element={
-          <ProtectedRoute allowedRole="COORDINATION">
-            <StudentDetails />
-          </ProtectedRoute>
+          path="/students/:id/details"
+          element={
+            <ProtectedRoute allowedRole="COORDINATION">
+              <StudentDetails />
+            </ProtectedRoute>
           }
         />
-
-
       </Routes>
-
     </BrowserRouter>
   );
 }

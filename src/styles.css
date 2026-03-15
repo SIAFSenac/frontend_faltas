@@ -368,6 +368,10 @@ a {
   animation: fadeInScale 0.2s ease;
 }
 
+.access-log-modal {
+  width: min(720px, 94vw);
+}
+
 /* ===== LOADERS ===== */
 
 .global-loader {
@@ -448,4 +452,32 @@ a {
     border-top: none;
     padding-top: 0;
   }
+}
+
+.report-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.report-stat-card {
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.report-stat-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-500);
+  margin-bottom: 8px;
+}
+
+.report-stat-value {
+  font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink-900);
 }

@@ -97,7 +97,7 @@ export default function StudentList({
                   className="btn btn-outline-success btn-sm"
                   onClick={() => resolveRisk(student)}
                 >
-                  Resolver Risco
+                  Aluno Retornou
                 </button>
               )}
 

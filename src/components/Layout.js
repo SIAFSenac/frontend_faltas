@@ -28,6 +28,7 @@ export default function Layout({ children }) {
         href === "/coordinator" ||
         href === "/analytics" ||
         href === "/analytics/evasions" ||
+        href === "/analytics/attendance-report" ||
         href === "/instructors" ||
         href === "/classes" ||
         href === "/students" ||
@@ -47,6 +48,7 @@ export default function Layout({ children }) {
       "/coordinator/kanban": "Kanban",
       "/analytics": "Dashboard Analitico",
       "/analytics/evasions": "Alunos Evadidos",
+      "/analytics/attendance-report": "Relatorio de Frequencia",
       "/instructors": "Instrutores",
       "/classes": "Turmas",
       "/students": "Alunos",
@@ -139,7 +141,14 @@ export default function Layout({ children }) {
                 className={`menu-item ${isActive("/analytics") ? "active" : ""}`}
                 onClick={() => navigate("/analytics")}
               >
-                Dashboard Analitico
+                Dashboard Analitíco
+              </button>
+
+              <button
+                className={`menu-item ${isActive("/analytics/attendance-report") ? "active" : ""}`}
+                onClick={() => navigate("/analytics/attendance-report")}
+              >
+                Relatório de Frequência
               </button>
             </>
           )}

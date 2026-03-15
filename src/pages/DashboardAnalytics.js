@@ -132,12 +132,7 @@ export default function DashboardAnalytics() {
   return (
     <Layout>
       <div className="container" style={{ maxWidth: "1080px" }}>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h4 className="mb-1">Dashboard Analítico</h4>
-            <small className="text-muted">Visão geral dos indicadores</small>
-          </div>
-        </div>
+        <div className="d-flex justify-content-between align-items-center mb-4">        <div>         <h4 className="mb-1">Dashboard Analítico</h4>          <small className="text-muted">Visão geral dos indicadores</small>       </div>      <button className="btn btn-outline-primary" onClick={() => navigate("/analytics/attendance-report")}>          Relatorio de Frequência         </button>       </div>
 
         <div className="kpi-grid mb-4">
           {[
@@ -354,6 +349,7 @@ export default function DashboardAnalytics() {
     </Layout>
   );
 }
+
 
 
 

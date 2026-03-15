@@ -8,6 +8,10 @@ export default function InstructorManagement() {
   const [instructors, setInstructors] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [accessLogs, setAccessLogs] = useState([]);
+  const [accessLogsPage, setAccessLogsPage] = useState(1);
+  const [accessLogsTotalPages, setAccessLogsTotalPages] = useState(1);
+  const [accessLogsInstructor, setAccessLogsInstructor] = useState(null);
   const [roleFilter, setRoleFilter] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
@@ -55,9 +59,17 @@ export default function InstructorManagement() {
 
   function getRoleLabel(role) {
     if (role === "INSTRUCTOR") return "Instrutor";
-    if (role === "COORDINATION" || role === "COORDINATOR") return "Coordenação";
+    if (role === "COORDINATION" || role === "COORDINATOR") return "Coordenacao";
     if (role === "SUPER_ADMIN") return "Super Admin";
     return role || "-";
+  }
+
+  function formatDateTime(value) {
+    if (!value) return "Nunca acessou";
+    return new Intl.DateTimeFormat("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(value));
   }
 
   function applyFilters() {
@@ -71,6 +83,26 @@ export default function InstructorManagement() {
     setSearchInput("");
     setQuery("");
     fetchData(1, "", "");
+  }
+
+  async function fetchAccessLogs(instructor, pageNumber = 1) {
+    const params = new URLSearchParams();
+    params.set("instructorId", String(instructor.id));
+    params.set("page", String(pageNumber));
+    params.set("limit", "10");
+
+    const response = await api.get(`/instructors/access-logs?${params.toString()}`);
+    setAccessLogsInstructor(instructor);
+    setAccessLogs(response.data?.data || []);
+    setAccessLogsPage(response.data?.page || 1);
+    setAccessLogsTotalPages(response.data?.totalPages || 1);
+  }
+
+  function closeAccessLogs() {
+    setAccessLogsInstructor(null);
+    setAccessLogs([]);
+    setAccessLogsPage(1);
+    setAccessLogsTotalPages(1);
   }
 
   async function handleSubmit() {
@@ -236,7 +268,7 @@ export default function InstructorManagement() {
             >
               <option value="">Todos os perfis</option>
               <option value="INSTRUCTOR">Instrutor</option>
-              <option value="COORDINATION">Coordenação</option>
+              <option value="COORDINATION">Coordenacao</option>
             </select>
           </div>
 
@@ -268,13 +300,15 @@ export default function InstructorManagement() {
               <th>Nome</th>
               <th>Email</th>
               <th>Perfil</th>
+              <th>Ultimo acesso</th>
+              <th>Total de acessos</th>
               <th>Acoes</th>
             </tr>
           </thead>
           <tbody>
             {instructors.length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-muted">
+                <td colSpan={6} className="text-muted">
                   Nenhum usuario encontrado para os filtros aplicados.
                 </td>
               </tr>
@@ -284,9 +318,18 @@ export default function InstructorManagement() {
                   <td>{inst.name}</td>
                   <td>{inst.email}</td>
                   <td>{getRoleLabel(inst.role)}</td>
+                  <td>{formatDateTime(inst.lastAccessAt)}</td>
+                  <td>{inst.accessCount || 0}</td>
                   <td>
                     <button className="btn btn-sm btn-outline-primary me-2" onClick={() => handleEdit(inst)}>
                       Editar
+                    </button>
+
+                    <button
+                      className="btn btn-sm btn-outline-secondary me-2"
+                      onClick={() => fetchAccessLogs(inst)}
+                    >
+                      Historico
                     </button>
 
                     <button
@@ -331,6 +374,69 @@ export default function InstructorManagement() {
           </button>
         </div>
       </div>
+
+      {accessLogsInstructor && (
+        <div className="custom-modal-overlay" onClick={closeAccessLogs}>
+          <div className="custom-modal access-log-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h4 className="mb-1">Historico de acessos</h4>
+                <div className="text-muted">
+                  {accessLogsInstructor.name} ({accessLogsInstructor.email})
+                </div>
+              </div>
+              <button className="btn btn-outline-secondary btn-sm" onClick={closeAccessLogs}>
+                Fechar
+              </button>
+            </div>
+
+            <table className="table table-hover">
+              <thead>
+                <tr>
+                  <th>Data e hora</th>
+                </tr>
+              </thead>
+              <tbody>
+                {accessLogs.length === 0 ? (
+                  <tr>
+                    <td className="text-muted">
+                      Nenhum acesso registrado para este usuario.
+                    </td>
+                  </tr>
+                ) : (
+                  accessLogs.map((log) => (
+                    <tr key={log.id}>
+                      <td>{formatDateTime(log.loggedAt)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+
+            <div className="d-flex justify-content-center align-items-center mt-3">
+              <button
+                className="btn btn-outline-secondary me-3"
+                disabled={accessLogsPage <= 1}
+                onClick={() => fetchAccessLogs(accessLogsInstructor, accessLogsPage - 1)}
+              >
+                Anterior
+              </button>
+
+              <span>
+                Pagina {accessLogsPage} de {accessLogsTotalPages}
+              </span>
+
+              <button
+                className="btn btn-outline-secondary ms-3"
+                disabled={accessLogsPage >= accessLogsTotalPages}
+                onClick={() => fetchAccessLogs(accessLogsInstructor, accessLogsPage + 1)}
+              >
+                Proxima
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </Layout>
   );
 }
