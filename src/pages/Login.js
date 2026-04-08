@@ -46,7 +46,7 @@ export default function Login() {
         navigate("/dashboard");
       }
 
-    } catch {
+    } catch {      
       Swal.fire("Erro", "Login inválido.", "error");
     }
   }
@@ -54,7 +54,11 @@ export default function Login() {
   return (
     <div className="login-page">
 
-      <div className="login-container">
+	  <div className="login-container" onKeyDown={(e) => {
+      if(e.key == "Enter"){ 
+      e.preventDefault()
+      handleLogin()
+      }}}>
 
         <img
           src={logo}
@@ -86,3 +90,4 @@ export default function Login() {
     </div>
   );
 }
+
