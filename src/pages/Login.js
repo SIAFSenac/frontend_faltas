@@ -23,7 +23,6 @@ export default function Login() {
     }
 
     if (errors.length > 0) {
-      console.log("PopUp");
       Swal.fire({
         icon: "warning",
         title: "Campos inválidos",
